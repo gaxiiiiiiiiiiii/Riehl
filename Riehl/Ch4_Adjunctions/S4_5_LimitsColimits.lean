@@ -1,0 +1,467 @@
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+import Mathlib.CategoryTheory.Adjunction.Limits
+import Mathlib.CategoryTheory.Adjunction.Reflective
+import Mathlib.CategoryTheory.Functor.EpiMono
+import Mathlib.CategoryTheory.Limits.ConeCategory
+import Mathlib.CategoryTheory.Limits.EpiMono
+import Mathlib.CategoryTheory.Limits.Preserves.Finite
+import Mathlib.CategoryTheory.Limits.Preserves.Limits
+import Mathlib.CategoryTheory.Monad.Limits
+import Riehl.Ch3_Limits.S3_8_LimitsColimits
+import Riehl.Ch4_Adjunctions.S4_4_Multivariable
+
+/-!
+# 4.5 随伴と極限・余極限
+
+節の数学的な内容は同名の HTML にある。
+
+載せない例と Remark: 系4.5.3（逆像と順像。`Set.preimage_iUnion`・`Set.preimage_iInter`・
+`Set.image_iUnion`）、系4.5.4（テンソル積と直和。`TensorProduct.prodRight`）、系4.5.5（集合の演算と
+基数の算術。`Equiv.prodSumDistrib`・`Equiv.arrowProdEquivProdArrow`・`Equiv.sumArrowEquivProdArrow`、
+`mul_add`・`Cardinal.mul_power`・`Cardinal.power_add`）、系4.5.6（自由群と自由積）は、4.1 と 4.4 で
+載せなかった例の随伴に定理4.5.2 を当てはめたものなので載せない。アーベル圏についての記述と
+脚注13、系4.5.9 のうち加法性の部分、系4.5.10（テンソル積は右完全）、余反映的部分圏の記述
+（`Coreflective`）、例4.5.13（反映的部分圏の例。`compHausToTop.reflective`・`GrpCat.abelianizeAdj`・
+`sheafificationAdjunction`・`nerveAdjunction`）、系4.5.15（Cat は完備かつ余完備。Mathlib では
+`Cat` の `HasLimits` と `HasColimits` のインスタンス）は載せない。
+-/
+
+open CategoryTheory Functor Opposite Limits
+
+namespace Riehl
+
+universe v u₁ u₂ u₃
+
+-- ╔═════════════════════════════════════════════════════════════════════════
+-- ║  本文の定義と主張
+-- ╚═════════════════════════════════════════════════════════════════════════
+
+section
+
+variable {J : Type v} [SmallCategory J] {C : Type u₁} [Category.{v} C]
+  {D : Type u₂} [Category.{v} D]
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 命題4.5.1
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+小圏 J について、圏 C が J で添字づけられた図式の極限をすべて持つことは、定数図式関手
+Δ : C → C^J が右随伴を持つことと同値であり、C が J で添字づけられた図式の余極限をすべて持つことは、
+Δ が左随伴を持つことと同値である。
+
+C が J 型の極限をすべて持つとき、Δ の右随伴は極限関手 `lim` である。この随伴と同値を別の宣言に
+する。余極限についても同じである。`F.IsLeftAdjoint` は F が右随伴を持つこと、`F.IsRightAdjoint` は
+F が左随伴を持つことである。
+
+statement の項 := 本の記法
+  (const J : C ⥤ J ⥤ C)    := Δ : C → C^J
+-/
+
+#check @constLimAdj
+
+-- 随伴 Δ ⊣ lim
+noncomputable def constLimAdj' [HasLimitsOfShape J C] : (const J : C ⥤ J ⥤ C) ⊣ lim := sorry
+
+#check @Functor.IsLeftAdjoint
+#check @hasLimitsOfShape_iff_isLeftAdjoint_const
+
+-- C が J 型の極限をすべて持つ ⇔ Δ が右随伴を持つ
+theorem hasLimitsOfShape_iff_isLeftAdjoint_const' :
+    HasLimitsOfShape J C ↔ (const J : C ⥤ J ⥤ C).IsLeftAdjoint := sorry
+
+#check @colimConstAdj
+
+-- 随伴 colim ⊣ Δ
+noncomputable def colimConstAdj' [HasColimitsOfShape J C] :
+    (colim : (J ⥤ C) ⥤ C) ⊣ const J := sorry
+
+#check @Functor.IsRightAdjoint
+#check @hasColimitsOfShape_iff_isRightAdjoint_const
+
+-- C が J 型の余極限をすべて持つ ⇔ Δ が左随伴を持つ
+theorem hasColimitsOfShape_iff_isRightAdjoint_const' :
+    HasColimitsOfShape J C ↔ (const J : C ⥤ J ⥤ C).IsRightAdjoint := sorry
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 定理4.5.2
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+随伴 F ⊣ G（F : C → D, G : D → C）について、右随伴 G は D の任意の図式 K : J → D の極限を保存し、
+左随伴 F は C の任意の図式 K : J → C の余極限を保存する。
+
+Mathlib の宣言は、すべての形の図式についての保存をまとめた `PreservesLimitsOfSize` と
+`PreservesColimitsOfSize` で述べている。
+-/
+
+variable {F : C ⥤ D} {G : D ⥤ C}
+
+#check @Adjunction.rightAdjoint_preservesLimits
+
+-- 右随伴は極限を保存する
+theorem rightAdjoint_preservesLimit (σ : F ⊣ G) (K : J ⥤ D) : PreservesLimit K G := sorry
+
+#check @Adjunction.leftAdjoint_preservesColimits
+
+-- 左随伴は余極限を保存する
+theorem leftAdjoint_preservesColimit (σ : F ⊣ G) (K : J ⥤ C) : PreservesColimit K F := sorry
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 定義4.5.7
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+関手は、有限余極限を保存するとき右完全であるといい、有限極限を保存するとき左完全であるという。
+
+有限極限は、対象も射も有限個である圏 J で添字づけられた図式の極限である。`FinCategory J` は
+J の対象と射が有限個であることを表す。
+-/
+
+#check @PreservesFiniteLimits
+
+-- 左完全
+class LeftExact (F : C ⥤ D) : Prop where
+  preservesFiniteLimits :
+    ∀ (J : Type) [SmallCategory J] [FinCategory J], PreservesLimitsOfShape J F
+
+#check @PreservesFiniteColimits
+
+-- 右完全
+class RightExact (F : C ⥤ D) : Prop where
+  preservesFiniteColimits :
+    ∀ (J : Type) [SmallCategory J] [FinCategory J], PreservesColimitsOfShape J F
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 命題4.5.8
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+アーベル圏の間の関手 F : A → B が左完全であることは、F が有限直和と核を保存することと同値であり、
+このような F は、A の完全列 0 → A → A′ → A″ を B の完全列 0 → FA → FA′ → FA″ に送る。
+
+アーベル圏の定義は付録の定義E.5.1 にあり、この節では定義されないので、宣言を置かない。Mathlib では、
+加法的関手についての次の補題が、核の保存、有限極限の保存、完全列の保存の同値を述べている。
+-/
+
+#check @Functor.preservesFiniteLimits_tfae
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 系4.5.9
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+アーベル圏の間の随伴 F ⊣ G について、左随伴 F は右完全で、右随伴 G は左完全である。
+
+本はこれを定義4.5.7 と定理4.5.2 から導いており、アーベル圏であることを使っていない。宣言は任意の
+圏の間の随伴について述べる。
+-/
+
+-- 左随伴は右完全
+theorem leftAdjoint_preservesFiniteColimits (σ : F ⊣ G) : PreservesFiniteColimits F := sorry
+
+-- 右随伴は左完全
+theorem rightAdjoint_preservesFiniteLimits (σ : F ⊣ G) : PreservesFiniteLimits G := sorry
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 補題4.5.11
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+余単位 ε : FG ⇒ 1_D を持つ随伴 F ⊣ G（F : C → D, G : D → C）について、
+(i) G が忠実であることは、すべての d ∈ D について ε_d がエピ射であることと同値である。
+(ii) G が充満であることは、すべての d ∈ D について ε_d が分裂モノ射であることと同値である。
+(iii) G が充満忠実であることは、ε が同型であることと同値である。
+
+Mathlib の宣言は、それぞれの同値を向きごとに分けている。
+-/
+
+#check @Adjunction.counit_epi_of_R_faithful
+#check @Adjunction.faithful_R_of_epi_counit_app
+
+-- (i) G が忠実 ⇔ ε の各成分がエピ射
+theorem faithful_iff_epi_counit_app (σ : F ⊣ G) :
+    G.Faithful ↔ ∀ d, Epi (σ.counit.app d) := sorry
+
+#check @Adjunction.counit_isSplitMono_of_R_full
+#check @Adjunction.full_R_of_isSplitMono_counit_app
+
+-- (ii) G が充満 ⇔ ε の各成分が分裂モノ射
+theorem full_iff_isSplitMono_counit_app (σ : F ⊣ G) :
+    G.Full ↔ ∀ d, IsSplitMono (σ.counit.app d) := sorry
+
+#check @Adjunction.counit_isIso_of_R_fully_faithful
+#check @Adjunction.fullyFaithfulROfIsIsoCounit
+
+-- (iii) G が充満忠実 ⇔ ε が同型
+theorem full_and_faithful_iff_isIso_counit (σ : F ⊣ G) :
+    G.Full ∧ G.Faithful ↔ IsIso σ.counit := sorry
+
+end
+
+section
+
+variable {J : Type v} [SmallCategory J] {C : Type u₁} [Category.{v} C]
+  {D : Type u₂} [Category.{v} D]
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 定義4.5.12
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+圏 C の反映的部分圏とは、充満部分圏 D であって、包含 D ↪ C が左随伴 L : C → D を持つものである。
+L を反映関手または局所化と呼ぶ。
+
+本は充満部分圏 D を C での像と同一視し、包含に記号を付けない。ここでは包含を充満忠実関手
+i : D → C で表し、反映的であることを i についての条件として書く。`reflector i` は反映関手 L、
+`reflectorAdjunction i` は随伴 L ⊣ i である。
+-/
+
+#check @Reflective
+#check @reflector
+#check @reflectorAdjunction
+
+-- 反映的部分圏の包含
+class Reflective' (i : D ⥤ C) extends i.Full, i.Faithful where
+  -- 反映関手
+  L : C ⥤ D
+  -- 随伴 L ⊣ i
+  σ : L ⊣ i
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 命題4.5.14
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+D ↪ C が反映的部分圏ならば、
+(i) 包含 D ↪ C はすべての極限を創出する。
+(ii) D の図式 K : J → D を C の図式と見たものが C で余極限を持つならば、K は D で余極限を持ち、
+    それは C での余極限に反映関手 L を適用して得られる。
+
+(i) は、本がこの節で証明せず、系5.6.6 に回しているので、宣言を置かない。Mathlib では、モナド的な
+関手についての `monadicCreatesLimits` から得られる。
+
+(ii) は、K ⋙ i の余錐 c から K の頂点 Lc の余錐を作る構成、c が余極限錐ならばその余錐も
+余極限錐であること、D が J 型の余極限をすべて持つことの 3 つに分ける。
+
+statement の項 := 本の記法
+  K ⋙ i    := D の図式 K を C の図式と見たもの
+-/
+
+-- K ⋙ i の余錐 c から作る、K の頂点 Lc の余錐
+def reflectorCocone (i : D ⥤ C) [Reflective i] {K : J ⥤ D} (c : Cocone (K ⋙ i)) :
+    Cocone K := sorry
+
+-- c が余極限錐ならば、c から作った K の余錐も余極限錐
+def isColimitReflectorCocone (i : D ⥤ C) [Reflective i] {K : J ⥤ D} {c : Cocone (K ⋙ i)}
+    (hc : IsColimit c) : IsColimit (reflectorCocone i c) := sorry
+
+#check @hasColimitsOfShape_of_reflective
+
+-- C が J 型の余極限をすべて持つならば、D も持つ
+theorem hasColimitsOfShape_of_reflective' (i : D ⥤ C) [Reflective i]
+    [HasColimitsOfShape J C] : HasColimitsOfShape J D := sorry
+
+end
+
+-- ╔═════════════════════════════════════════════════════════════════════════
+-- ║  節末問題
+-- ╚═════════════════════════════════════════════════════════════════════════
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.i
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 終圏へのただ 1 つの関手 ! : C → 𝟙 が左随伴または右随伴を持つ条件を答える問題で、statement を
+-- 書くことが解答になるので宣言を置かない。
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.ii
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 定数図式関手 Δ : C → C^J の左随伴と右随伴について、随伴の単位と余単位を記述する問題で、
+-- statement を書くことが解答になるので宣言を置かない。
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.iii
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 系4.5.4、系4.5.5、系4.5.6 などの具体的な状況を選び、定理4.5.2 が同型であると示す比較射を
+-- 記述する問題で、どの状況を選ぶかと statement を書くことが解答になるので宣言を置かない。
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.iv
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+G : D → C が左随伴 F を持ち、D と C が J で添字づけられた極限をすべて持つならば、
+図式 K : J → D を G(limit K) に送る関手 D^J → C と、K を limit (GK) に送る関手 D^J → C は
+自然同型である。
+
+本は、命題4.5.1、命題4.3.3、命題4.3.7 の随伴がなす四角形から、右随伴が極限を保存することを
+論じさせる。四角形から得られるのは、この自然同型である。
+
+statement の項 := 本の記法
+  lim ⋙ G                              := K ↦ G(limit K)
+  (whiskeringRight J D C).obj G ⋙ lim  := K ↦ limit (GK)
+-/
+
+section
+
+variable {J : Type v} [SmallCategory J] {C : Type u₁} [Category.{v} C]
+  {D : Type u₂} [Category.{v} D]
+
+variable {F : C ⥤ D} {G : D ⥤ C}
+
+#check @preservesLimitNatIso
+
+-- (K ↦ G(limit K)) ≅ (K ↦ limit (GK))
+noncomputable def limCompRightAdjointIso (σ : F ⊣ G) [HasLimitsOfShape J C]
+    [HasLimitsOfShape J D] : lim ⋙ G ≅ (whiskeringRight J D C).obj G ⋙ lim := sorry
+
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.v
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+C が完備ならば、F を limit (i ↦ limit F(i, -)) に送る関手 C^{I×J} → C と、
+F を limit (j ↦ limit F(-, j)) に送る関手 C^{I×J} → C は自然同型である。
+
+3.8 の (3.8.2) のセクションの `limJCompLimIsoLimICompLim` と同じ主張で、命題4.5.1 を使って
+証明し直す。`limJ I J C` と `limI I J C` は (3.8.2) のセクションの関手である。宣言は、C が完備で
+あることの代わりに、I 型の極限と J 型の極限を持つことを仮定する。
+
+statement の項 := 本の記法
+  limJ I J C ⋙ lim    := F ↦ limit (i ↦ limit F(i, -))
+  limI I J C ⋙ lim    := F ↦ limit (j ↦ limit F(-, j))
+-/
+
+section
+
+variable (I J : Type v) [SmallCategory I] [SmallCategory J] (C : Type u₁) [Category.{v} C]
+
+-- (F ↦ limit (i ↦ limit F(i, -))) ≅ (F ↦ limit (j ↦ limit F(-, j)))
+noncomputable def limJCompLimIsoLimICompLimOfConstLimAdj [HasLimitsOfShape I C]
+    [HasLimitsOfShape J C] : limJ I J C ⋙ lim ≅ limI I J C ⋙ lim := sorry
+
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.vi
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+C の射 f : x → y がモノ射であることは、上辺と左辺が 1_x、右辺と下辺が f の四角形が引き戻しである
+ことと同値である。したがって、随伴 F ⊣ G（F : C → D, G : D → C）について、右随伴 G は D の
+モノ射をモノ射に送り、左随伴 F は C のエピ射をエピ射に送る。
+-/
+
+section
+
+variable {C : Type u₁} [Category.{v} C] {D : Type u₂} [Category.{v} D]
+
+#check @mono_iff_isPullback
+
+-- f がモノ射 ⇔ 1_x, 1_x, f, f の四角形が引き戻し
+theorem mono_iff_isPullback' {x y : C} (f : x ⟶ y) :
+    Mono f ↔ IsPullback (𝟙 x) (𝟙 x) f f := sorry
+
+variable {F : C ⥤ D} {G : D ⥤ C}
+
+#check @Functor.preservesMonomorphisms_of_adjunction
+
+-- 右随伴はモノ射を保存する
+theorem rightAdjoint_map_mono (σ : F ⊣ G) {x y : D} (f : x ⟶ y) [Mono f] :
+    Mono (G.map f) := sorry
+
+#check @Functor.preservesEpimorphisms_of_adjunction
+
+-- 左随伴はエピ射を保存する
+theorem leftAdjoint_map_epi (σ : F ⊣ G) {x y : C} (f : x ⟶ y) [Epi f] :
+    Epi (F.map f) := sorry
+
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.vii
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+2 変数随伴の左随伴 F : A × B → C について、各 a ∈ A に対して関手 F(a, -) : B → C は B の任意の
+図式の余極限を保存し、各 b ∈ B に対して関手 F(-, b) : A → C は A の任意の図式の余極限を保存する。
+
+F が積圏 A × B での余極限を保存するとは限らないことを示す例を見つける部分は、どの例を選ぶかが
+解答に含まれるので宣言を置かない。2 つの右随伴 G と H についての保存の結果を定式化する部分は、
+statement を書くことが解答になるので宣言を置かない。
+
+statement の項 := 本の記法
+  F.obj a         := F(a, -)
+  F.flip.obj b    := F(-, b)
+-/
+
+section
+
+variable {J : Type v} [SmallCategory J] {A : Type u₁} [Category.{v} A]
+  {B : Type u₂} [Category.{v} B] {C : Type u₃} [Category.{v} C]
+
+variable {F : A ⥤ B ⥤ C} {G : Aᵒᵖ ⥤ C ⥤ B} {H : Bᵒᵖ ⥤ C ⥤ A}
+
+-- F(a, -) は余極限を保存する
+theorem TwoVariableAdjunction.preservesColimit_obj (σ : TwoVariableAdjunction F G H) (a : A)
+    (K : J ⥤ B) : PreservesColimit K (F.obj a) := sorry
+
+-- F(-, b) は余極限を保存する
+theorem TwoVariableAdjunction.preservesColimit_flip_obj (σ : TwoVariableAdjunction F G H) (b : B)
+    (K : J ⥤ A) : PreservesColimit K (F.flip.obj b) := sorry
+
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.viii
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 補題4.5.11 を証明せよ。宣言は補題4.5.11 のセクションの `faithful_iff_epi_counit_app`、
+-- `full_iff_isSplitMono_counit_app`、`full_and_faithful_iff_isIso_counit` である。
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.ix
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+/-
+反映的部分圏 D ↪ C と反映関手 L : C → D、随伴 L ⊣ i の単位 η について、
+(i) すべての c ∈ C について η_{Lc} = Lη_c であり、この射は同型である。
+(ii) 対象 c ∈ C が D のある対象と同型であることは、η_c が同型であることと同値である。
+(iii) 対象 c ∈ C が D のある対象と同型であることは、Lf が同型であるような C のすべての射
+    f : a → b について、f を前に合成する写像 Hom(b, c) → Hom(a, c) が全単射であることと同値である。
+
+包含 i : D → C を明示すると、(i) の等式は C の射 Lc → LLc の等式 η_{i(Lc)} = i(L(η_c)) である。
+
+statement の項 := 本の記法
+  (reflectorAdjunction i).unit.app c    := η_c
+  ∃ d, Nonempty (i.obj d ≅ c)           := c は包含 D ↪ C の本質的像に属する
+-/
+
+section
+
+variable {C : Type u₁} [Category.{v} C] {D : Type u₂} [Category.{v} D]
+  (i : D ⥤ C) [Reflective i]
+
+#check @unit_obj_eq_map_unit
+
+-- (i) η_{Lc} = Lη_c
+theorem unit_obj_eq_map_unit' (c : C) :
+    (reflectorAdjunction i).unit.app (i.obj ((reflector i).obj c)) =
+      i.map ((reflector i).map ((reflectorAdjunction i).unit.app c)) := sorry
+
+-- (i) η_{Lc} は同型
+theorem isIso_unit_app_obj_reflector (c : C) :
+    IsIso ((reflectorAdjunction i).unit.app (i.obj ((reflector i).obj c))) := sorry
+
+#check @Functor.essImage.unit_isIso
+#check @Adjunction.mem_essImage_of_unit_isIso
+
+-- (ii) c が D のある対象と同型 ⇔ η_c が同型
+theorem exists_iso_obj_iff_isIso_unit_app (c : C) :
+    (∃ d, Nonempty (i.obj d ≅ c)) ↔ IsIso ((reflectorAdjunction i).unit.app c) := sorry
+
+-- (iii) c が D のある対象と同型 ⇔ L が同型に送るすべての f について、f を前に合成する写像が全単射
+theorem exists_iso_obj_iff_bijective_precomp (c : C) :
+    (∃ d, Nonempty (i.obj d ≅ c)) ↔
+      ∀ {a b : C} (f : a ⟶ b), IsIso ((reflector i).map f) →
+        Function.Bijective (fun g : b ⟶ c => f ≫ g) := sorry
+
+end
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 演習4.5.x
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- 反映的部分圏の包含がすべての余極限を創出するとは限らないことを示す例を見つける問題で、どの例を
+-- 選ぶかが解答に含まれるので宣言を置かない。
+
+end Riehl

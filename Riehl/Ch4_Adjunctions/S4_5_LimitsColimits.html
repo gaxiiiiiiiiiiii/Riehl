@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.5 随伴と極限・余極限</title>
+<style>
+  :root {
+    --bg: #fdfcf9;
+    --fg: #1f2328;
+    --muted: #59636e;
+    --accent: #8a4c14;
+    --line: #d8d3c8;
+    --box-bg: #f5f2ea;
+    --code-bg: #f0ede5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1e22;
+      --fg: #e4e1da;
+      --muted: #9aa2ab;
+      --accent: #e0a468;
+      --line: #3a3f46;
+      --box-bg: #24262b;
+      --code-bg: #2a2d33;
+    }
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    line-height: 1.95;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+  h1 { font-size: 1.5rem; font-family: "Hiragino Sans", sans-serif; border-bottom: 2px solid var(--accent); padding-bottom: .4rem; }
+  h2 { font-size: 1.12rem; font-family: "Hiragino Sans", sans-serif; color: var(--accent); margin-top: 2.6rem; }
+  p { margin: .9rem 0; font-size: .97rem; }
+  li { font-size: .97rem; margin: .4rem 0; }
+  .note { color: var(--muted); font-size: .88em; }
+  .thm {
+    background: var(--box-bg);
+    border-left: 3px solid var(--accent);
+    padding: .7rem 1.1rem;
+    margin: 1.2rem 0;
+  }
+  .thm b { font-family: "Hiragino Sans", sans-serif; }
+  .proof-head { font-family: "Hiragino Sans", sans-serif; font-weight: 600; }
+  .qed { float: right; }
+  .fn { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+  .eq { text-align: center; margin: 1rem 0; }
+  figure.cd { margin: 1.4rem auto; text-align: center; }
+  figure.cd svg { max-width: 100%; height: auto; color: var(--fg); overflow: visible; }
+  figure.cd figcaption { font-size: .88rem; color: var(--muted); margin-top: .4rem; }
+  svg.cd text { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-size: 16px; fill: currentColor; }
+  svg.cd text.lbl { font-size: 13.5px; }
+  svg.cd line { stroke: currentColor; stroke-width: 1.1; }
+  svg.cd path:not([fill]) { fill: none; stroke: currentColor; stroke-width: 1.1; }
+  svg.cd .dashed { stroke-dasharray: 5 4; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  th { background: var(--box-bg); font-family: "Hiragino Sans", sans-serif; font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  ol.roman { list-style: lower-roman; }
+  blockquote {
+    margin: 1.2rem 0; padding: .5rem 1.1rem;
+    border-left: 3px solid var(--line); color: var(--muted); font-size: .92rem;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>4.5 随伴と極限・余極限</h1>
+
+<p class="note">Emily Riehl, <i>Category Theory in Context</i> §4.5（pp.157–165）の内容を、個人学習のために日本語で書き直した解説。番号（命題4.5.1 など）は本と揃えてある。翻訳ではなく、同じ内容を自分の言葉で再構成したもの。</p>
+
+<h2>記号表</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>記号</th><th>型・意味</th></tr>
+  <tr><td>J</td><td>小圏。図式の添字圏</td></tr>
+  <tr><td>C<sup>J</sup></td><td>関手圏。対象は図式 J → C、射は自然変換</td></tr>
+  <tr><td>Δ : C → C<sup>J</sup></td><td>定数図式関手。Δc は J のすべての対象を c に、すべての射を 1<sub>c</sub> に送る図式</td></tr>
+  <tr><td>lim, colim : C<sup>J</sup> → C</td><td>極限関手と余極限関手。J を明示するときは lim<sub>J</sub> と書く</td></tr>
+  <tr><td>λ : Δ lim K ⇒ K</td><td>図式 K の極限錐。脚は λ<sub>j</sub> : lim K → Kj</td></tr>
+  <tr><td>F ⊣ G, η, ε</td><td>随伴 F : C → D, G : D → C と、その単位 η : id<sub>C</sub> ⇒ GF、余単位 ε : FG ⇒ id<sub>D</sub></td></tr>
+  <tr><td>f<sup>♯</sup>, f<sup>♭</sup></td><td>随伴 F ⊣ G のもとで互いに転置である射 f<sup>♯</sup> : Fc → d と f<sup>♭</sup> : c → Gd</td></tr>
+  <tr><td>F<sub>∗</sub> : C<sup>J</sup> → D<sup>J</sup></td><td>関手 F : C → D を後ろに合成する関手。図式 K を FK に送る</td></tr>
+  <tr><td>PA</td><td>集合 A の部分集合全体が包含でなす半順序集合。圏と見る</td></tr>
+  <tr><td>f<sub>∗</sub>, f<sup>−1</sup>, f<sub>!</sub></td><td>写像 f : A → B の順像 PA → PB、逆像 PB → PA、逆像の右随伴 PA → PB</td></tr>
+  <tr><td>U ⊗ V, V ⊕ W</td><td>ベクトル空間のテンソル積と直和</td></tr>
+  <tr><td>A × B, A + B, B<sup>A</sup></td><td>集合の積、非交和、写像 A → B の集合</td></tr>
+  <tr><td>|−| : Set<sub>iso</sub> → Card</td><td>集合と全単射の圏から、基数のなす離散圏への関手。集合をその濃度に送る</td></tr>
+  <tr><td>0, A ⊕ A′</td><td>アーベル圏の零対象と直和</td></tr>
+  <tr><td>D ↪ C, L : C → D</td><td>反映的部分圏の包含と、その左随伴である反映関手</td></tr>
+  <tr><td>cHaus, β</td><td>コンパクトハウスドルフ空間の圏と、ストーン・チェックのコンパクト化</td></tr>
+  <tr><td>G/[G, G]</td><td>群 G のアーベル化</td></tr>
+  <tr><td>Ab<sub>tf</sub>, TA</td><td>ねじれのないアーベル群の圏と、アーベル群 A のねじれ部分群</td></tr>
+  <tr><td><sub>R</sub>Mod, φ<sup>∗</sup>, T ⊗<sub>R</sub> −</td><td>環 R 上の加群の圏と、環準同型 φ : R → T に沿ったスカラーの制限、スカラーの拡大</td></tr>
+  <tr><td>R[S<sup>−1</sup>]</td><td>環 R の、積について閉じた部分集合 S による局所化</td></tr>
+  <tr><td>𝒪(X), Shv<sub>X</sub></td><td>空間 X の開集合全体が包含でなす半順序集合と、X 上の層の圏</td></tr>
+  <tr><td>𝚫, Set<sup>𝚫<sup>op</sup></sup></td><td>有限で空でない順序数と順序を保つ写像の圏と、単体的集合の圏</td></tr>
+  <tr><td>N, ho</td><td>小圏の脈体 Cat → Set<sup>𝚫<sup>op</sup></sup> と、単体的集合のホモトピー圏 Set<sup>𝚫<sup>op</sup></sup> → Cat</td></tr>
+</table>
+</div>
+
+<h2>節の導入</h2>
+
+<p>この節は、随伴関手と極限・余極限の関係を調べる。最初の結果は、圏 C が決まった形 J の図式について極限または余極限をすべて持つことを、随伴の存在で言い換える。</p>
+
+<h2>命題4.5.1 — 極限関手と余極限関手は定数図式関手の随伴</h2>
+
+<div class="thm"><b>命題4.5.1.</b> J を小圏とする。圏 C が J で添字づけられた図式の極限をすべて持つことは、定数図式関手 Δ : C → C<sup>J</sup> が右随伴を持つことと同値である。C が J で添字づけられた図式の余極限をすべて持つことは、Δ が左随伴を持つことと同値である。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 152" width="320" role="img" aria-label="C と C^J の間の 3 つの関手。上が C^J から C への colim、中央が C から C^J への Δ、下が C^J から C への lim。colim ⊣ Δ ⊣ lim">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="80" text-anchor="middle">C</text>
+  <text x="260" y="80" text-anchor="middle">C<tspan baseline-shift="super" font-size="10">J</tspan></text>
+  <path d="M 240 62 Q 160 16 80 62" marker-end="url(#a1)"/>
+  <path d="M 240 88 Q 160 134 80 88" marker-end="url(#a1)"/>
+  <line x1="82.0" y1="75.0" x2="136.0" y2="75.0"/>
+  <line x1="184.0" y1="75.0" x2="238.0" y2="75.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="80" text-anchor="middle">Δ</text>
+  <text class="lbl" x="160" y="24" text-anchor="middle">colim</text>
+  <text class="lbl" x="160" y="60" text-anchor="middle">⊥</text>
+  <text class="lbl" x="160" y="100" text-anchor="middle">⊥</text>
+  <text class="lbl" x="160" y="146" text-anchor="middle">lim</text>
+</svg>
+</figure>
+</div>
+
+<p>これらの随伴が存在するとき、右随伴と左随伴は、命題3.3.1 で導入した極限関手と余極限関手を、標準的な自然同型を除いて定める。命題3.3.1 の極限関手は、各図式に極限を 1 つずつ選んで得られる関手 lim : C<sup>J</sup> → C であった。命題4.3.1 により、同じ関手の右随伴どうしは、随伴の単位と余単位と両立するただ 1 つの自然同型で結ばれる。</p>
+
+<p><span class="proof-head">証明.</span> 2 つの主張は双対で、どちらも極限と余極限を定義する普遍性からただちに従う。極限のほうを述べる。</p>
+
+<p>c ∈ C と F ∈ C<sup>J</sup> について、関手圏の射の集合 C<sup>J</sup>(Δc, F) は、c での定数図式 Δc から図式 F への自然変換の集合である。これは定義3.1.2 の、F の上の頂点 c の錐の集合にほかならない。F の極限が存在するのは、対象 lim F ∈ C と、c ∈ C について自然な同型</p>
+<p class="eq">C<sup>J</sup>(Δc, F) ≅ C(c, lim F)</p>
+<p>が存在するときである。すなわち、F の極限とは、関手 C<sup>J</sup>(Δ−, F) : C<sup>op</sup> → Set の表現である。</p>
+
+<p>命題4.4.4 は、関手 Δ : C → C<sup>J</sup> について、各 F ∈ C<sup>J</sup> に対して関手 C<sup>J</sup>(Δ−, F) の表現が与えられれば、Δ の右随伴が得られることを述べていた。したがって、定数図式関手の右随伴 lim : C<sup>J</sup> → C は、すべての対象 F ∈ C<sup>J</sup> についてこのデータを与えることで得られる。逆に、Δ が右随伴 lim を持てば、随伴の自然同型 C<sup>J</sup>(Δc, F) ≅ C(c, lim F) が、各 F について極限を与える。<span class="qed">□</span></p>
+
+<h2>定理4.5.2 — 右随伴は極限を保存する</h2>
+
+<p>命題4.5.1 は、極限をまとめると定数図式関手の右随伴になることを示している。極限が右側に現れるのは、極限が反変関手の表現として定義されるからである。図式 F : J → C の極限の普遍性は、関手 C(−, lim F) を特徴づける。</p>
+
+<p>同じように、右随伴関手 G : D → C の対象 d ∈ D での値は、反変な表現可能関手 C(−, Gd) の特徴づけによって決まる。随伴 F ⊣ G の自然同型 C(c, Gd) ≅ D(Fc, d) が、C(−, Gd) を D(F−, d) として特徴づけているからである。こうしたことから、右随伴は極限とよく両立すると予想でき、実際そのとおりである。</p>
+
+<div class="thm"><b>定理4.5.2.</b> 右随伴は極限を保存し、左随伴は余極限を保存する。</div>
+
+<p>この主張にも証明にも、圏の大きさについての制限はない。</p>
+
+<p><span class="proof-head">証明.</span> 随伴 F ⊣ G を F : C → D, G : D → C とする。D の図式 K : J → D が極限錐 λ : Δ lim K ⇒ K を持つとする。添字圏 J が整数の半順序集合の場合に図示すると、次のとおりである。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 680 172" width="640" role="img" aria-label="図式 … → Kj_{−2} → Kj_{−1} → Kj_0 → Kj_1 → Kj_2 → … の上の、頂点 lim K、脚 λ_j の極限錐">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="100" y="145" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <text x="220" y="145" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <text x="340" y="145" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <text x="460" y="145" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <text x="580" y="145" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <text x="60" y="145" text-anchor="middle">⋯</text>
+  <text x="620" y="145" text-anchor="middle">⋯</text>
+  <line x1="124.0" y1="140.0" x2="196.0" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="159" text-anchor="middle">Kf<tspan baseline-shift="sub" font-size="10">−2,−1</tspan></text>
+  <line x1="244.0" y1="140.0" x2="316.0" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="280" y="159" text-anchor="middle">Kf<tspan baseline-shift="sub" font-size="10">−1,0</tspan></text>
+  <line x1="364.0" y1="140.0" x2="436.0" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="400" y="159" text-anchor="middle">Kf<tspan baseline-shift="sub" font-size="10">0,1</tspan></text>
+  <line x1="484.0" y1="140.0" x2="556.0" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="520" y="159" text-anchor="middle">Kf<tspan baseline-shift="sub" font-size="10">1,2</tspan></text>
+  <text x="340" y="33" text-anchor="middle">lim K</text>
+  <line x1="318.0" y1="38.3" x2="124.0" y2="128.8" marker-end="url(#a1)"/>
+  <text class="lbl" x="173.2" y="103.64" text-anchor="end">λ<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <line x1="328.2" y1="39.0" x2="236.1" y2="125.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="254.714" y="101.2" text-anchor="end">λ<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <line x1="340.0" y1="39.0" x2="340.0" y2="125.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="349" y="84" text-anchor="start">λ<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <line x1="351.8" y1="39.0" x2="443.9" y2="125.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="425.286" y="101.2" text-anchor="start">λ<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <line x1="362.0" y1="38.3" x2="556.0" y2="128.8" marker-end="url(#a1)"/>
+  <text class="lbl" x="506.8" y="103.64" text-anchor="start">λ<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+</svg>
+</figure>
+<p>右随伴 G : D → C を適用すると、C の図式 GK の上の錐 Gλ : ΔG lim K ⇒ GK が得られる。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 680 172" width="640" role="img" aria-label="図式 … → GKj_{−2} → GKj_{−1} → GKj_0 → GKj_1 → GKj_2 → … の上の、頂点 G lim K、脚 Gλ_j の錐">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="100" y="145" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <text x="220" y="145" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <text x="340" y="145" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <text x="460" y="145" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <text x="580" y="145" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <text x="55" y="145" text-anchor="middle">⋯</text>
+  <text x="625" y="145" text-anchor="middle">⋯</text>
+  <line x1="129.0" y1="140.0" x2="191.0" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="159" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">−2,−1</tspan></text>
+  <line x1="249.0" y1="140.0" x2="311.0" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="280" y="159" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">−1,0</tspan></text>
+  <line x1="369.0" y1="140.0" x2="431.0" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="400" y="159" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">0,1</tspan></text>
+  <line x1="489.0" y1="140.0" x2="551.0" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="520" y="159" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">1,2</tspan></text>
+  <text x="340" y="33" text-anchor="middle">G lim K</text>
+  <line x1="316.4" y1="39.0" x2="129.0" y2="126.5" marker-end="url(#a1)"/>
+  <text class="lbl" x="176.229" y="102.227" text-anchor="end">Gλ<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <line x1="328.2" y1="39.0" x2="236.1" y2="125.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="254.714" y="101.2" text-anchor="end">Gλ<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <line x1="340.0" y1="39.0" x2="340.0" y2="125.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="349" y="84" text-anchor="start">Gλ<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <line x1="351.8" y1="39.0" x2="443.9" y2="125.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="425.286" y="101.2" text-anchor="start">Gλ<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <line x1="363.6" y1="39.0" x2="551.0" y2="126.5" marker-end="url(#a1)"/>
+  <text class="lbl" x="503.771" y="102.227" text-anchor="start">Gλ<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+</svg>
+</figure>
+<p>定理の主張は、Gλ が図式 GK : J → C の極限錐であることである。これを示すために、GK の上の別の錐 μ : Δc ⇒ GK を取る。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 680 322" width="640" role="img" aria-label="図式 GK の上の 2 つの錐。頂点 G lim K、脚 Gλ_j の錐と、頂点 c、脚 μ_j の錐">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="100" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <text x="220" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <text x="340" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <text x="460" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <text x="580" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <text x="55" y="295" text-anchor="middle">⋯</text>
+  <text x="625" y="295" text-anchor="middle">⋯</text>
+  <line x1="129.0" y1="290.0" x2="191.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="309" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">−2,−1</tspan></text>
+  <line x1="249.0" y1="290.0" x2="311.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="280" y="309" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">−1,0</tspan></text>
+  <line x1="369.0" y1="290.0" x2="431.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="400" y="309" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">0,1</tspan></text>
+  <line x1="489.0" y1="290.0" x2="551.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="520" y="309" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">1,2</tspan></text>
+  <text x="340" y="29" text-anchor="middle">c</text>
+  <text x="340" y="155" text-anchor="middle">G lim K</text>
+  <line x1="322.1" y1="161.0" x2="136.4" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="238.823" y="208.6" text-anchor="end">Gλ<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <line x1="331.5" y1="161.0" x2="243.6" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="287.337" y="208.6" text-anchor="end">Gλ<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <line x1="340.0" y1="161.0" x2="340.0" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="331" y="220" text-anchor="end">Gλ<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <line x1="348.5" y1="161.0" x2="436.4" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="392.663" y="208.6" text-anchor="start">Gλ<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <line x1="357.9" y1="161.0" x2="543.6" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="441.177" y="208.6" text-anchor="start">Gλ<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <line x1="332.0" y1="32.3" x2="98.4" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="124.471" y="240.597" text-anchor="end">μ<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <line x1="334.4" y1="35.0" x2="211.7" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="221.075" y="241" text-anchor="end">μ<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <line x1="345.6" y1="35.0" x2="468.3" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="458.925" y="241" text-anchor="start">μ<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <line x1="348.0" y1="32.3" x2="581.6" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="555.529" y="240.597" text-anchor="start">μ<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <path d="M 345 37 C 352 80, 378 110, 378 150 C 378 200, 365 250, 353 273" marker-end="url(#a1)"/>
+  <text class="lbl" x="383" y="180" text-anchor="start">μ<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+</svg>
+</figure>
+<p>錐 μ の脚 μ<sub>j</sub> : c → GKj を随伴 F ⊣ G で転置すると、D の射 μ<sub>j</sub><sup>♯</sup> : Fc → Kj が得られる。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 680 322" width="640" role="img" aria-label="図式 K の上の 2 つの錐。頂点 lim K、脚 λ_j の極限錐と、頂点 Fc、脚 μ♯_j の錐。Fc から lim K への破線の射 τ">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="100" y="295" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <text x="220" y="295" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <text x="340" y="295" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <text x="460" y="295" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <text x="580" y="295" text-anchor="middle">Kj<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <text x="60" y="295" text-anchor="middle">⋯</text>
+  <text x="620" y="295" text-anchor="middle">⋯</text>
+  <line x1="124.0" y1="290.0" x2="196.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="309" text-anchor="middle">Kf<tspan baseline-shift="sub" font-size="10">−2,−1</tspan></text>
+  <line x1="244.0" y1="290.0" x2="316.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="280" y="309" text-anchor="middle">Kf<tspan baseline-shift="sub" font-size="10">−1,0</tspan></text>
+  <line x1="364.0" y1="290.0" x2="436.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="400" y="309" text-anchor="middle">Kf<tspan baseline-shift="sub" font-size="10">0,1</tspan></text>
+  <line x1="484.0" y1="290.0" x2="556.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="520" y="309" text-anchor="middle">Kf<tspan baseline-shift="sub" font-size="10">1,2</tspan></text>
+  <text x="340" y="29" text-anchor="middle">Fc</text>
+  <text x="340" y="155" text-anchor="middle">lim K</text>
+  <line x1="322.1" y1="161.0" x2="136.0" y2="275.3" marker-end="url(#a1)"/>
+  <text class="lbl" x="238.651" y="208.705" text-anchor="end">λ<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <line x1="331.5" y1="161.0" x2="243.6" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="287.337" y="208.6" text-anchor="end">λ<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <line x1="340.0" y1="161.0" x2="340.0" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="331" y="220" text-anchor="end">λ<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <line x1="348.5" y1="161.0" x2="436.4" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="392.663" y="208.6" text-anchor="start">λ<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <line x1="357.9" y1="161.0" x2="544.0" y2="275.3" marker-end="url(#a1)"/>
+  <text class="lbl" x="441.349" y="208.705" text-anchor="start">λ<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <line x1="329.4" y1="35.0" x2="98.4" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="124.083" y="241" text-anchor="end">μ<tspan baseline-shift="super" font-size="10">♯</tspan><tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <line x1="334.4" y1="35.0" x2="211.7" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="221.075" y="241" text-anchor="end">μ<tspan baseline-shift="super" font-size="10">♯</tspan><tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <line x1="345.6" y1="35.0" x2="468.3" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="458.925" y="241" text-anchor="start">μ<tspan baseline-shift="super" font-size="10">♯</tspan><tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <line x1="350.6" y1="35.0" x2="581.6" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="555.917" y="241" text-anchor="start">μ<tspan baseline-shift="super" font-size="10">♯</tspan><tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <path d="M 345 37 C 352 80, 370 110, 370 150 C 370 200, 365 250, 353 273" marker-end="url(#a1)"/>
+  <text class="lbl" x="375" y="180" text-anchor="start">μ<tspan baseline-shift="super" font-size="10">♯</tspan><tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <line x1="340.0" y1="36.0" x2="340.0" y2="136.0" class="dashed" marker-end="url(#a1)"/>
+  <text class="lbl" x="333" y="96" text-anchor="end">τ</text>
+</svg>
+</figure>
+<p>これらの射は K の上の錐 μ<sup>♯</sup> : ΔFc ⇒ K をなす。これは転置の自然性による。補題4.1.3 は、射 f<sup>♯</sup> : Fc → d, g<sup>♯</sup> : Fc′ → d′, h : c → c′, k : d → d′ について、D での等式 g<sup>♯</sup> ∘ Fh = k ∘ f<sup>♯</sup> と C での等式 g<sup>♭</sup> ∘ h = Gk ∘ f<sup>♭</sup> が同値であることを述べていた。J の射 f : j → j′ について、h を 1<sub>c</sub>、k を Kf として補題を使うと、μ が錐であるという等式 GKf ∘ μ<sub>j</sub> = μ<sub>j′</sub> は、等式 Kf ∘ μ<sub>j</sub><sup>♯</sup> = μ<sub>j′</sub><sup>♯</sup> と同値である。</p>
+
+<p>λ は極限錐だから、錐 μ<sup>♯</sup> は λ を通ってただ 1 通りに分解する。すなわち、すべての j について λ<sub>j</sub> ∘ τ = μ<sub>j</sub><sup>♯</sup> を満たす射 τ : Fc → lim K がただ 1 つ存在する。τ を転置して、射 τ<sup>♭</sup> : c → G lim K を得る。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 680 322" width="640" role="img" aria-label="図式 GK の上の 2 つの錐。頂点 G lim K、脚 Gλ_j の錐と、頂点 c、脚 μ_j の錐。c から G lim K への破線の射 τ♭">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="100" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <text x="220" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <text x="340" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <text x="460" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <text x="580" y="295" text-anchor="middle">GKj<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <text x="55" y="295" text-anchor="middle">⋯</text>
+  <text x="625" y="295" text-anchor="middle">⋯</text>
+  <line x1="129.0" y1="290.0" x2="191.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="309" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">−2,−1</tspan></text>
+  <line x1="249.0" y1="290.0" x2="311.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="280" y="309" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">−1,0</tspan></text>
+  <line x1="369.0" y1="290.0" x2="431.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="400" y="309" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">0,1</tspan></text>
+  <line x1="489.0" y1="290.0" x2="551.0" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="520" y="309" text-anchor="middle">GKf<tspan baseline-shift="sub" font-size="10">1,2</tspan></text>
+  <text x="340" y="29" text-anchor="middle">c</text>
+  <text x="340" y="155" text-anchor="middle">G lim K</text>
+  <line x1="322.1" y1="161.0" x2="136.4" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="238.823" y="208.6" text-anchor="end">Gλ<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <line x1="331.5" y1="161.0" x2="243.6" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="287.337" y="208.6" text-anchor="end">Gλ<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <line x1="340.0" y1="161.0" x2="340.0" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="331" y="220" text-anchor="end">Gλ<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <line x1="348.5" y1="161.0" x2="436.4" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="392.663" y="208.6" text-anchor="start">Gλ<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <line x1="357.9" y1="161.0" x2="543.6" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="441.177" y="208.6" text-anchor="start">Gλ<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <line x1="332.0" y1="32.3" x2="98.4" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="124.471" y="240.597" text-anchor="end">μ<tspan baseline-shift="sub" font-size="10">−2</tspan></text>
+  <line x1="334.4" y1="35.0" x2="211.7" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="221.075" y="241" text-anchor="end">μ<tspan baseline-shift="sub" font-size="10">−1</tspan></text>
+  <line x1="345.6" y1="35.0" x2="468.3" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="458.925" y="241" text-anchor="start">μ<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <line x1="348.0" y1="32.3" x2="581.6" y2="275.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="555.529" y="240.597" text-anchor="start">μ<tspan baseline-shift="sub" font-size="10">2</tspan></text>
+  <path d="M 345 37 C 352 80, 378 110, 378 150 C 378 200, 365 250, 353 273" marker-end="url(#a1)"/>
+  <text class="lbl" x="383" y="180" text-anchor="start">μ<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <line x1="340.0" y1="36.0" x2="340.0" y2="136.0" class="dashed" marker-end="url(#a1)"/>
+  <text class="lbl" x="333" y="96" text-anchor="end">τ<tspan baseline-shift="super" font-size="10">♭</tspan></text>
+</svg>
+</figure>
+<p>h を 1<sub>c</sub>、k を λ<sub>j</sub> として補題4.1.3 を使うと、等式 λ<sub>j</sub> ∘ τ = μ<sub>j</sub><sup>♯</sup> は等式 Gλ<sub>j</sub> ∘ τ<sup>♭</sup> = μ<sub>j</sub> と同値である。したがって τ<sup>♭</sup> は、錐 μ の、錐 Gλ を通る分解である。</p>
+
+<p>この分解は一意である。射 σ : c → G lim K が、すべての j について Gλ<sub>j</sub> ∘ σ = μ<sub>j</sub> を満たすとする。同じ補題により、σ の転置 σ<sup>♯</sup> : Fc → lim K は λ<sub>j</sub> ∘ σ<sup>♯</sup> = μ<sub>j</sub><sup>♯</sup> を満たす。極限錐 λ の普遍性により σ<sup>♯</sup> = τ で、転置は全単射だから σ = τ<sup>♭</sup> である。</p>
+
+<p>以上で、Gλ : ΔG lim K ⇒ GK は、GK の極限錐を定義するのに要る普遍性を持つ。左随伴が余極限を保存することは、この議論の双対である。<span class="qed">□</span></p>
+
+<p>この議論を簡潔に言い直すと、c について自然な同型の列</p>
+<p class="eq">C<sup>J</sup>(Δc, GK) ≅ D<sup>J</sup>(FΔc, K) ≅ D<sup>J</sup>(ΔFc, K) ≅ D(Fc, lim<sub>J</sub> K) ≅ C(c, G lim<sub>J</sub> K)</p>
+<p>を述べたことになる。1 つめの同型は、脚ごとに転置を取る対応である。2 つめは等式 FΔc = ΔFc による。3 つめは K の極限の普遍性、4 つめは随伴 F ⊣ G である。左端は GK の上の頂点 c の錐の集合だから、極限を定義する普遍性により、この列は G lim<sub>J</sub> K が図式 GK の極限であることを述べている。</p>
+
+<h2>系4.5.3 — 逆像と順像</h2>
+
+<p>定理4.5.2 の系は至るところに現れる。</p>
+
+<div class="thm"><b>系4.5.3.</b> 任意の写像 f : A → B について、冪集合の間の写像である逆像 f<sup>−1</sup> : PB → PA は、和集合と共通部分の両方を保存する。順像 f<sub>∗</sub> : PA → PB は和集合だけを保存する。</div>
+
+<p><span class="proof-head">証明.</span> 例4.1.8 は、次の随伴を述べていた。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 152" width="320" role="img" aria-label="PB と PA の間の 3 つの関手。上が PA から PB への順像 f_∗、中央が PB から PA への逆像 f^{−1}、下が PA から PB への f_!。f_∗ ⊣ f^{−1} ⊣ f_!">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="80" text-anchor="middle">PB</text>
+  <text x="260" y="80" text-anchor="middle">PA</text>
+  <path d="M 240 62 Q 160 16 80 62" marker-end="url(#a1)"/>
+  <path d="M 240 88 Q 160 134 80 88" marker-end="url(#a1)"/>
+  <line x1="82.0" y1="75.0" x2="136.0" y2="75.0"/>
+  <line x1="184.0" y1="75.0" x2="238.0" y2="75.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="80" text-anchor="middle">f<tspan baseline-shift="super" font-size="10">−1</tspan></text>
+  <text class="lbl" x="160" y="24" text-anchor="middle">f<tspan baseline-shift="sub" font-size="10">∗</tspan></text>
+  <text class="lbl" x="160" y="60" text-anchor="middle">⊥</text>
+  <text class="lbl" x="160" y="100" text-anchor="middle">⊥</text>
+  <text class="lbl" x="160" y="146" text-anchor="middle">f<tspan baseline-shift="sub" font-size="10">!</tspan></text>
+</svg>
+</figure>
+<p>順像 f<sub>∗</sub> は逆像 f<sup>−1</sup> の左随伴で、f<sup>−1</sup> はさらに右随伴 f<sub>!</sub> を持つ。f<sub>!</sub> は部分集合 A′ ⊂ A を、f によるファイバーが A′ に含まれる b ∈ B 全体の集合に送る。半順序集合を圏と見た PA では、和集合が余極限で、共通部分が極限である。f<sup>−1</sup> は右随伴でも左随伴でもあるから両方を保存し、f<sub>∗</sub> は左随伴だから和集合を保存する。<span class="qed">□</span></p>
+
+<h2>系4.5.4 — テンソル積は直和に分配する</h2>
+
+<div class="thm"><b>系4.5.4.</b> 任意のベクトル空間 U, V, W について、
+<p class="eq">U ⊗ (V ⊕ W) ≅ (U ⊗ V) ⊕ (U ⊗ W)</p>
+</div>
+
+<p><span class="proof-head">証明.</span> 例4.4.15 の 2 変数随伴は、任意の可換環上の加群の圏について定義でき、とくに体 𝕜 上のベクトル空間の圏について定義できる。したがって、関手 U ⊗ − : Vect<sub>𝕜</sub> → Vect<sub>𝕜</sub> は Hom(U, −) の左随伴で、余積 V ⊕ W を保存する。同じ議論で、テンソル積は任意個の直和に分配する。<span class="qed">□</span></p>
+
+<h2>系4.5.5 — 集合の演算と基数の算術</h2>
+
+<p>同じように、Set またはその部分圏 Fin での積と指数の間の随伴 A × − ⊣ (−)<sup>A</sup> を使うと、例1.4.11 で最初に扱った算術の基本的な法則の多くが、定理4.5.2 から証明できる。</p>
+
+<div class="thm"><b>系4.5.5.</b> 任意の集合 A, B, C について、自然な同型
+<p class="eq">A × (B + C) ≅ (A × B) + (A × C),　　(B × C)<sup>A</sup> ≅ B<sup>A</sup> × C<sup>A</sup>,　　A<sup>B+C</sup> ≅ A<sup>B</sup> × A<sup>C</sup></p>
+が存在する。したがって、任意の基数 α, β, γ について、基数の算術は次の法則を満たす。
+<p class="eq">α × (β + γ) = (α × β) + (α × γ),　　(β × γ)<sup>α</sup> = β<sup>α</sup> × γ<sup>α</sup>,　　α<sup>β+γ</sup> = α<sup>β</sup> × α<sup>γ</sup></p>
+</div>
+
+<p><span class="proof-head">証明.</span> 左随伴 A × − は余積 B + C を保存する。右随伴 (−)<sup>A</sup> は積 B × C を保存する。関手 A<sup>−</sup> : Set<sup>op</sup> → Set は自分自身と互いに右随伴で、Set の余積を Set の積に送る。基数の算術の法則は、濃度の関手 |−| : Set<sub>iso</sub> → Card を適用すると得られる。この関手は、これらの自然同型を、基数のなす離散圏での等式に変える。<span class="qed">□</span></p>
+
+<h2>系4.5.6 — 自由群と自由積</h2>
+
+<p>例4.1.10 の忘却関手は右随伴だから、群、環、加群などの圏に存在する極限を、台集合の対応する極限に送る。§5.6 では、これらの忘却関手がすべての極限を、保存するだけでなく創出することを示す。双対の結果である、左随伴が余極限を保存することは、こうした文脈ではそれほど直接には役立たない。この結果が特徴づけるのは、自由な対象からなる図式の余極限だけだからである。たとえば次が成り立つ。</p>
+
+<div class="thm"><b>系4.5.6.</b> 集合 X ⊔ Y の上の自由群は、集合 X の上の自由群と集合 Y の上の自由群の自由積に同型である。<span class="qed">□</span></div>
+
+<p>自由とは限らない群の自由積は §5.6 で構成する。そこで使う言葉は、アーベル群、環、加群など多くの圏での余積の構成も記述する。</p>
+
+<h2>定義4.5.7 — 左完全関手と右完全関手</h2>
+
+<p>定理4.5.2 は、アーベル圏の間の関手を調べるホモロジー代数にも重要な応用を持つ。アーベル圏の抽象的な定義は定義E.5.1 にある。しかし、強力な結果である定理E.5.2 により、加群の圏の充満部分圏であって、零対象を含み、直和、核、余核で閉じているものをアーベル圏と呼ぶと決めれば足りる<sup>13</sup>。</p>
+
+<p class="fn"><sup>13</sup> 零対象とは、始対象でも終対象でもある対象である。定義1.6.14 を見よ。直和は注意3.1.27 で定義した。例3.1.14 のとおり、射 f : A → A′ の核は f と零準同型の等化子で、余核はこの対の余等化子である。</p>
+
+<p>ホモロジー代数で古くから使われている「左完全」「右完全」という語にならって、次の一般的な定義を置く。この定義は、アーベル圏の間とは限らない任意の関手について意味を持つ。</p>
+
+<div class="thm"><b>定義4.5.7.</b> 関手は、有限余極限を保存するとき<b>右完全</b>（right exact）であるといい、有限極限を保存するとき<b>左完全</b>（left exact）であるという。</div>
+
+<h2>命題4.5.8 — アーベル圏の間の左完全関手</h2>
+
+<p>次の命題は、定義4.5.7 を、ホモロジー代数で使われる左完全と右完全の概念に結びつける。</p>
+
+<div class="thm"><b>命題4.5.8.</b> アーベル圏の間の関手 F : A → B が左完全であることは、F が有限直和と核を保存することと同値である。このような関手について、
+<p class="eq">0 → A → A′ → A″</p>
+が A の完全列ならば、
+<p class="eq">0 → FA → FA′ → FA″</p>
+は B の完全列である。</div>
+
+<p><span class="proof-head">証明.</span> 有限直和も核も有限極限だから、F が左完全ならば、これらの構成は保存される。</p>
+
+<p>逆を示す。定理3.5.11 は、すべての有限極限が有限積と等化子から組み立てられることを証明していた。アーベル圏では、平行な射の対 f, g : A ⇉ A′ の等化子は、射 f − g : A → A′ の核である。射 f − g は、次の合成として定義される。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 640 92" width="640" role="img" aria-label="A から A ⊕ A への、成分が 1 と 1 の射。A ⊕ A から A′ ⊕ A′ への、対角成分が f と g で他が 0 の行列の射。A′ ⊕ A′ から A′ への、成分が 1 と −1 の射。この 3 つの合成が f − g">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="28" y="75" text-anchor="middle">f − g :</text>
+  <text x="80" y="75" text-anchor="middle">A</text>
+  <text x="240" y="75" text-anchor="middle">A ⊕ A</text>
+  <text x="430" y="75" text-anchor="middle">A′ ⊕ A′</text>
+  <text x="600" y="75" text-anchor="middle">A′</text>
+  <line x1="94.0" y1="70.0" x2="208.0" y2="70.0" marker-end="url(#a1)"/>
+  <line x1="272.0" y1="70.0" x2="392.0" y2="70.0" marker-end="url(#a1)"/>
+  <line x1="468.0" y1="70.0" x2="584.0" y2="70.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="151" y="36" text-anchor="middle">⎛ 1 ⎞</text>
+  <text class="lbl" x="151" y="54" text-anchor="middle">⎝ 1 ⎠</text>
+  <text class="lbl" x="332" y="36" text-anchor="middle">⎛ f  0 ⎞</text>
+  <text class="lbl" x="332" y="54" text-anchor="middle">⎝ 0  g ⎠</text>
+  <text class="lbl" x="526" y="54" text-anchor="middle">( 1  −1 )</text>
+</svg>
+</figure>
+<p>ここでは注意3.1.27 で導入した行列の記法を使っている。1 つめの射は、2 つの成分がどちらも 1<sub>A</sub> である射である。2 つめの射は、1 つめの直和成分に f を、2 つめの直和成分に g を施す。3 つめの射は、1 つめの直和成分での成分が 1<sub>A′</sub>、2 つめの直和成分での成分が恒等射の加法についての逆元 −1<sub>A′</sub> である射である。恒等射の加法についての逆元の構成は、読者または文献に任されている。射 (1 1) : A′ ⊕ A′ → A′ の核を作ることから始めよ、というヒントが付いている。</p>
+
+<p>有限直和を保存する関手は、射の差も保存する。したがって、F が有限直和と核を保存するならば、F はすべての有限極限を保存する。</p>
+
+<p>次に完全列について示す。射に名前を付けて、列</p>
+<p class="eq">0 → A → A′ → A″,　　i : 0 → A,　j : A → A′,　k : A′ → A″</p>
+<p>を考える。この列が A で完全であるのは、i が j の核で、j が k の核であるときである。i が j の核であることは、j がモノ射であることと同値である。左完全関手は、これらの核と零対象 0 を保存する。<span class="qed">□</span></p>
+
+<h2>系4.5.9 — 随伴関手の完全性</h2>
+
+<p>定義4.5.7 と定理4.5.2 からただちに次が従う。</p>
+
+<div class="thm"><b>系4.5.9.</b> アーベル圏の間の任意の随伴関手の対について、左随伴は右完全で、右随伴は左完全である。さらに、どちらの関手も<b>加法的</b>（additive）である。すなわち、有限直和を保存する。</div>
+
+<h2>系4.5.10 — テンソル積は右完全</h2>
+
+<p>次の系は、系4.5.9 の特別な場合である。</p>
+
+<div class="thm"><b>系4.5.10.</b> 任意の R-S 両側加群 M について、テンソル積 M ⊗<sub>S</sub> − は右完全である。</div>
+
+<p><span class="proof-head">証明.</span> 任意の R-S 両側加群 M について、次の随伴関手の対がある。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 110" width="320" role="img" aria-label="S 加群の圏と R 加群の圏の間の随伴。上が左随伴 M ⊗_S −、下が右随伴 Hom_R(M, −)">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="58" text-anchor="middle"><tspan baseline-shift="sub" font-size="10">S</tspan>Mod</text>
+  <text x="260" y="58" text-anchor="middle"><tspan baseline-shift="sub" font-size="10">R</tspan>Mod</text>
+  <path d="M 88 44 Q 160.0 14 232 44" marker-end="url(#a1)"/>
+  <path d="M 232 64 Q 160.0 94 88 64" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="18" text-anchor="middle">M ⊗<tspan baseline-shift="sub" font-size="10">S</tspan> −</text>
+  <text class="lbl" x="160" y="104" text-anchor="middle">Hom<tspan baseline-shift="sub" font-size="10">R</tspan>(M, −)</text>
+  <text class="lbl" x="160" y="58" text-anchor="middle">⊥</text>
+</svg>
+</figure>
+<p>左随伴 M ⊗<sub>S</sub> − は、系4.5.9 により右完全である。<span class="qed">□</span></p>
+
+<h2>補題4.5.11 — 余単位による右随伴の忠実性と充満性の判定</h2>
+
+<p>随伴関手の重要なクラスについて、定理4.5.2 は、極限を保存するだけでなく創出するという、より強い形で成り立つ。これは命題4.5.14 で述べる。そのクラスの随伴は、次の一般的な補題を使って見分けられる。</p>
+
+<div class="thm"><b>補題4.5.11.</b> 余単位 ε : FG ⇒ id<sub>D</sub> を持つ随伴
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 110" width="320" role="img" aria-label="C と D の間の随伴。上が左随伴 F : C → D、下が右随伴 G : D → C">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="58" text-anchor="middle">C</text>
+  <text x="260" y="58" text-anchor="middle">D</text>
+  <path d="M 80 44 Q 160.0 14 240 44" marker-end="url(#a1)"/>
+  <path d="M 240 64 Q 160.0 94 80 64" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="18" text-anchor="middle">F</text>
+  <text class="lbl" x="160" y="104" text-anchor="middle">G</text>
+  <text class="lbl" x="160" y="58" text-anchor="middle">⊥</text>
+</svg>
+</figure>
+を考える。このとき次が成り立つ。
+<ol class="roman">
+  <li>G が忠実であることは、ε の各成分がエピ射であることと同値である。</li>
+  <li>G が充満であることは、ε の各成分が分裂モノ射であることと同値である。</li>
+  <li>G が充満忠実であることは、ε が同型であることと同値である。</li>
+</ol>
+</div>
+
+<p><span class="proof-head">証明.</span> 演習4.5.viii。<span class="qed">□</span></p>
+
+<p>3 つめの条件と、その双対である、左随伴 F が充満忠実であることと単位 η が同型であることの同値は、反映的部分圏と余反映的部分圏の定める随伴を特徴づける。</p>
+
+<h2>定義4.5.12 — 反映的部分圏</h2>
+
+<div class="thm"><b>定義4.5.12.</b> 圏 C の<b>反映的部分圏</b>（reflective subcategory）とは、充満部分圏 D であって、包含が左随伴を持つものである。この左随伴を<b>反映関手</b>（reflector）または<b>局所化</b>（localization）と呼ぶ。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 110" width="320" role="img" aria-label="D と C の間の随伴。上が左随伴である反映関手 L : C → D、下が右随伴である包含 D ↪ C">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="58" text-anchor="middle">D</text>
+  <text x="260" y="58" text-anchor="middle">C</text>
+  <path d="M 240 44 Q 160.0 14 80 44" marker-end="url(#a1)"/>
+  <path d="M 80 64 Q 160.0 94 240 64" marker-end="url(#a1)"/>
+  <path d="M 80 64 a 3.5 3.5 0 0 1 0 -7"/>
+  <text class="lbl" x="160" y="18" text-anchor="middle">L</text>
+  <text class="lbl" x="160" y="104" text-anchor="middle"></text>
+  <text class="lbl" x="160" y="58" text-anchor="middle">⊥</text>
+</svg>
+</figure>
+</div>
+
+<p>可能なかぎり、充満部分圏 D を C でのその像と同一視し、包含関手に記号を付けない。この約束のもとで、単位の成分は η<sub>c</sub> : c → Lc の形をしている。本は、対象がその反映を見ている、と覚えるとよいと述べている。補題4.5.11 により、余単位の成分 ε<sub>d</sub> : Ld ≅ d は同型である。余単位を通して、反映的部分圏 D ↪ C の任意の対象は、その部分圏への自分の反映と自然に同型である。</p>
+
+<h2>例4.5.13 — 反映的部分圏の例</h2>
+
+<p>次はどれも反映的部分圏である。</p>
+
+<ol class="roman">
+  <li>コンパクトハウスドルフ空間は、すべての位相空間の圏の反映的部分圏 cHaus ↪ Top をなす。反映関手は、空間をそのストーン・チェックのコンパクト化に送る関手 β : Top → cHaus で、例4.7.12 で構成する。単位の普遍性は、空間 X からコンパクトハウスドルフ空間 K への任意の連続写像 X → K が、ストーン・チェックのコンパクト化にただ 1 通りに拡張することを述べる。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 360 150" width="360" role="img" aria-label="X から K への連続写像、X から βX への単位、βX から K へのただ 1 つの射（破線）のなす可換三角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="40" text-anchor="middle">X</text>
+  <text x="290" y="40" text-anchor="middle">K</text>
+  <text x="180" y="135" text-anchor="middle">βX</text>
+  <line x1="86.0" y1="35.0" x2="274.0" y2="35.0" marker-end="url(#a1)"/>
+  <line x1="80.0" y1="50.0" x2="164.0" y2="118.0" marker-end="url(#a1)"/>
+  <line x1="198.0" y1="118.0" x2="280.0" y2="50.0" class="dashed" marker-end="url(#a1)"/>
+  <text class="lbl" x="250" y="98" text-anchor="start">∃!</text>
+</svg>
+</figure>
+  </li>
+  <li>アーベル群は、群の圏の反映的部分圏 Ab ↪ Group をなす。反映関手は、群 G をその<b>アーベル化</b>（abelianization）に送る。アーベル化は、<b>交換子部分群</b>（commutator subgroup）による商 G/[G, G] である。交換子部分群 [G, G] は、元 ghg<sup>−1</sup>h<sup>−1</sup> で生成される正規部分群である。商写像 G → G/[G, G] が単位の成分である。交換子部分群 [A, A] が自明であることは群 A がアーベル群であることと同値だから、任意のアーベル群 A について同型 A ≅ A/[A, A] がある。この随伴は、群 G からアーベル群 A への準同型が、G のアーベル化をただ 1 通りに経由することを述べている。同様の構成で、可換環の圏からすべての環の圏への包含 CRing ↪ Ring の左随伴が定義される。</li>
+  <li>ねじれのないアーベル群の包含 Ab<sub>tf</sub> ↪ Ab は反映的である。反映関手は、アーベル群 A を、ねじれ部分群による商 A/TA に送る。商写像 A → A/TA が単位の成分である。A からねじれのない群への任意の射は、この商準同型をただ 1 通りに経由する。A のねじれ元はすべて、その射の核に含まれるからである。</li>
+  <li>例4.1.10(xii) で述べたように、任意の環準同型 φ : R → T について、随伴関手
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 110" width="320" role="img" aria-label="T 加群の圏と R 加群の圏の間の随伴。上が左随伴 T ⊗_R − : R 加群 → T 加群、下が右随伴 φ^∗ : T 加群 → R 加群">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="58" text-anchor="middle"><tspan baseline-shift="sub" font-size="10">T</tspan>Mod</text>
+  <text x="260" y="58" text-anchor="middle"><tspan baseline-shift="sub" font-size="10">R</tspan>Mod</text>
+  <path d="M 232 44 Q 160.0 14 88 44" marker-end="url(#a1)"/>
+  <path d="M 88 64 Q 160.0 94 232 64" marker-end="url(#a1)"/>
+  <text class="lbl" x="160" y="18" text-anchor="middle">T ⊗<tspan baseline-shift="sub" font-size="10">R</tspan> −</text>
+  <text class="lbl" x="160" y="104" text-anchor="middle">φ<tspan baseline-shift="super" font-size="10">∗</tspan></text>
+  <text class="lbl" x="160" y="58" text-anchor="middle">⊥</text>
+</svg>
+</figure>
+  が存在する。右随伴はスカラーの制限で、左随伴はスカラーの拡大である。スカラーの制限関手はつねに忠実である。どちらの加群の圏も Ab への忠実な忘却関手を持つからである。スカラーの制限関手が充満であることは、φ : R → T がエピ射であることと同値である。そのような準同型について、スカラーの制限は <sub>T</sub>Mod を <sub>R</sub>Mod の反映的部分圏と同一視する。
+  <p>Ring のエピ射は全射をすべて含むが、全射に限らない。局所化も、エピ射の重要なクラスをなす。S ⊂ R を乗法についてのモノイド、すなわち環 R の積について閉じた部分集合とする。<b>局所化</b>（localization）R → R[S<sup>−1</sup>] は、S の元をすべて T の単元に送る環準同型 R → T を対象とする圏の始対象である。整域については、環 R[S<sup>−1</sup>] は分数体の構成と同じようにして構成できる。一般の可換環についても同様の構成がある。</p></li>
+  <li>空間 X 上の<b>前層</b>（presheaf）とは、X の開集合のなす半順序集合から集合への反変関手 𝒪(X)<sup>op</sup> → Set であった。前層は、定義3.4.4 で述べた特定の極限を保存するとき<b>層</b>（sheaf）である。層は、前層の圏の反映的部分圏 Shv<sub>X</sub> をなす。左随伴を<b>層化</b>（sheafification）と呼ぶ。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 340 110" width="340" role="img" aria-label="層の圏と前層の圏の間の随伴。上が左随伴である層化、下が右随伴である包含">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="58" text-anchor="middle">Shv<tspan baseline-shift="sub" font-size="10">X</tspan></text>
+  <text x="270" y="58" text-anchor="middle">Set<tspan baseline-shift="super" font-size="10">𝒪(X)ᵒᵖ</tspan></text>
+  <path d="M 226 44 Q 162.0 14 98 44" marker-end="url(#a1)"/>
+  <path d="M 98 64 Q 162.0 94 226 64" marker-end="url(#a1)"/>
+  <path d="M 98 64 a 3.5 3.5 0 0 1 0 -7"/>
+  <text class="lbl" x="162" y="18" text-anchor="middle">sheafify</text>
+  <text class="lbl" x="162" y="104" text-anchor="middle"></text>
+  <text class="lbl" x="162" y="58" text-anchor="middle">⊥</text>
+</svg>
+</figure>
+  </li>
+  <li>小圏の圏は、<b>単体的集合</b>（simplicial set）の圏 Set<sup>𝚫<sup>op</sup></sup> の反映的部分圏をなす。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 110" width="320" role="img" aria-label="小圏の圏と単体的集合の圏の間の随伴。上が左随伴 ho、下が右随伴である埋め込み N">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="58" text-anchor="middle">Cat</text>
+  <text x="260" y="58" text-anchor="middle">Set<tspan baseline-shift="super" font-size="10">𝚫ᵒᵖ</tspan></text>
+  <path d="M 224 44 Q 154.0 14 84 44" marker-end="url(#a1)"/>
+  <path d="M 84 64 Q 154.0 94 224 64" marker-end="url(#a1)"/>
+  <path d="M 84 64 a 3.5 3.5 0 0 1 0 -7"/>
+  <text class="lbl" x="154" y="18" text-anchor="middle">ho</text>
+  <text class="lbl" x="154" y="104" text-anchor="middle">N</text>
+  <text class="lbl" x="154" y="58" text-anchor="middle">⊥</text>
+</svg>
+</figure>
+  ここで 𝚫 ⊂ Cat は、有限で空でない順序数を対象とする充満部分圏である。この文脈では、対象をふつう [0], [1], [2], … と書く。射はその間のすべての関手、すなわち順序を保つ写像である。埋め込み N : Cat ↪ Set<sup>𝚫<sup>op</sup></sup> は、小圏 C をその<b>脈体</b>（nerve）に送る。脈体は、米田埋め込みを部分圏の包含 𝚫 ⊂ Cat に沿って制限したものである。具体的には、NC : 𝚫<sup>op</sup> → Set は、[n] ≔ 0 → 1 → ⋯ → n を、関手の集合 NC<sub>n</sub> ≔ Cat([n], C) に送る。左随伴 ho : Set<sup>𝚫<sup>op</sup></sup> → Cat は、単体的集合をその<b>ホモトピー圏</b>（homotopy category）に送る。対象 [0], [1] ∈ 𝚫 に制限すると、単体的集合 X : 𝚫<sup>op</sup> → Set は、次の反射的箙を持つ。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 72" width="320" role="img" aria-label="X_1 から X_0 への 2 つの写像と、X_0 から X_1 への 1 つの写像">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="90" y="49" text-anchor="middle">X<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+  <text x="230" y="49" text-anchor="middle">X<tspan baseline-shift="sub" font-size="10">1</tspan></text>
+  <line x1="210.0" y1="32.0" x2="110.0" y2="32.0" marker-end="url(#a1)"/>
+  <line x1="110.0" y1="44.0" x2="210.0" y2="44.0" marker-end="url(#a1)"/>
+  <line x1="210.0" y1="56.0" x2="110.0" y2="56.0" marker-end="url(#a1)"/>
+</svg>
+</figure>
+  X<sub>1</sub> から X<sub>0</sub> への 2 つの写像と、X<sub>0</sub> から X<sub>1</sub> への 1 つの写像があり、後者は前者の両方に共通の切断である。ホモトピー圏 hoX は、この反射的箙が生成する自由圏を、集合 X<sub>2</sub> の元から生じる関係で割った商である。とくに、任意の圏 C について余単位は同型 ε<sub>C</sub> : hoNC ≅ C を定める。これにより、包含 N が充満忠実であることが示される。詳細は [CR25] にある。</li>
+</ol>
+
+<h2>命題4.5.14 — 反映的部分圏の極限と余極限</h2>
+
+<p>反映的部分圏に関心を向ける理由は、次の結果にある。充満部分圏の包含が左随伴を持てば、その部分圏での極限と余極限について、それらが外側の圏に存在するかぎり、完全な情報が得られる。</p>
+
+<div class="thm"><b>命題4.5.14.</b> D ↪ C が反映的部分圏ならば、次が成り立つ。
+<ol class="roman">
+  <li>包含 D ↪ C はすべての極限を創出する。</li>
+  <li>D は、C が持つ余極限をすべて持つ。その余極限は、C での余極限に反映関手を適用して得られる。</li>
+</ol>
+</div>
+
+<p>定理4.5.2 により、D に極限や余極限があるならば、それは命題4.5.14 が述べる方法で構成されるものでなければならない。極限は包含 D ↪ C で保存され、D の図式を C の図式と見たものの余極限は L : C → D で保存されるからである。この命題の実質的な内容は、これらの極限と余極限が D に必ず存在することである。</p>
+
+<p><span class="proof-head">証明.</span> (i) は系5.6.6 として現れ、そこではより一般的な定理5.6.5 の特別な場合として導かれる。ここでは (ii) だけを証明する。</p>
+
+<p>包含を i : D ↪ C と書く。i は反映関手 L の右随伴である。図式 F : J → D を取り、λ : iF ⇒ Δc を、C での図式 iF の余極限錐とする。定理4.5.2 により、左随伴 L は λ を D の余極限錐 Lλ : LiF ⇒ ΔLc に送る。余単位は自然同型 Li ≅ id<sub>D</sub> を与える。この自然同型と合成すると、もとの図式 F の D での余極限錐 F ≅ LiF ⇒ ΔLc が得られる。<span class="qed">□</span></p>
+
+<h2>系4.5.15 — Cat は完備かつ余完備</h2>
+
+<p>命題4.5.14 の特別な場合として、§3.6 でやり残したことが片づく。</p>
+
+<div class="thm"><b>系4.5.15.</b> Cat は完備かつ余完備である。</div>
+
+<p><span class="proof-head">証明.</span> 命題3.4.9 により、Set<sup>𝚫<sup>op</sup></sup> は完備かつ余完備で、極限と余極限は Set で各点ごとに定義される。命題4.5.14 により、反映的部分圏 Cat はこれらの極限を受け継ぐ。その極限は Set で各点ごとに定義される。Cat は余極限も受け継ぎ、その余極限は、Set<sup>𝚫<sup>op</sup></sup> での余極限にホモトピー圏の関手を適用して定義される。<span class="qed">□</span></p>
+
+<h2>節末問題</h2>
+
+<ul>
+  <li><b>4.5.i</b> — 終圏へのただ 1 つの関手 ! : C → 𝟙 が左随伴を持つのはいつか。右随伴を持つのはいつか。</li>
+  <li><b>4.5.ii</b> — 定数図式関手 Δ : C → C<sup>J</sup> が左随伴と右随伴の両方を持つとする。これらの随伴の単位と余単位を記述せよ。</li>
+  <li><b>4.5.iii</b> — 随伴で結ばれた 2 つの圏の両方に、ある極限または余極限が存在する具体的な状況を考えよ。たとえば系4.5.4、系4.5.5、系4.5.6 の状況である。補題3.4.3 を使って、定理4.5.2 が同型であると示している比較射を具体的に記述せよ。</li>
+  <li><b>4.5.iv</b> — G : D → C が左随伴 F を持ち、D と C が圏 J で添字づけられた極限をすべて持つとする。次の随伴関手の図式を考えることで、命題4.5.1、命題4.3.3、命題4.3.7 を使って、右随伴が極限を保存することを論ぜよ。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 400 240" width="400" role="img" aria-label="4 つの随伴のなす四角形。上辺は C と D の間の随伴 F ⊣ G、下辺は C^J と D^J の間の随伴 F_∗ ⊣ G_∗、左辺は C と C^J の間の随伴 Δ ⊣ lim、右辺は D と D^J の間の随伴 Δ ⊣ lim">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="100" y="45" text-anchor="middle">C</text>
+  <text x="300" y="45" text-anchor="middle">D</text>
+  <text x="100" y="205" text-anchor="middle">C<tspan baseline-shift="super" font-size="10">J</tspan></text>
+  <text x="300" y="205" text-anchor="middle">D<tspan baseline-shift="super" font-size="10">J</tspan></text>
+  <line x1="282.0" y1="32.0" x2="118.0" y2="32.0" marker-end="url(#a1)"/>
+  <line x1="118.0" y1="48.0" x2="282.0" y2="48.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="200" y="22" text-anchor="middle">G</text>
+  <text class="lbl" x="200" y="44" text-anchor="middle">⊤</text>
+  <text class="lbl" x="200" y="64" text-anchor="middle">F</text>
+  <line x1="122.0" y1="192.0" x2="278.0" y2="192.0" marker-end="url(#a1)"/>
+  <line x1="278.0" y1="208.0" x2="122.0" y2="208.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="200" y="182" text-anchor="middle">F<tspan baseline-shift="sub" font-size="10">∗</tspan></text>
+  <text class="lbl" x="200" y="204" text-anchor="middle">⊥</text>
+  <text class="lbl" x="200" y="226" text-anchor="middle">G<tspan baseline-shift="sub" font-size="10">∗</tspan></text>
+  <line x1="92.0" y1="180.0" x2="92.0" y2="60.0" marker-end="url(#a1)"/>
+  <line x1="108.0" y1="60.0" x2="108.0" y2="180.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="84" y="124" text-anchor="end">lim</text>
+  <text class="lbl" x="100" y="125" text-anchor="middle">⊢</text>
+  <text class="lbl" x="116" y="124" text-anchor="start">Δ</text>
+  <line x1="292.0" y1="60.0" x2="292.0" y2="180.0" marker-end="url(#a1)"/>
+  <line x1="308.0" y1="180.0" x2="308.0" y2="60.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="284" y="124" text-anchor="end">Δ</text>
+  <text class="lbl" x="300" y="125" text-anchor="middle">⊣</text>
+  <text class="lbl" x="316" y="124" text-anchor="start">lim</text>
+</svg>
+</figure>
+  </li>
+  <li><b>4.5.v</b> — 命題4.5.1 を使って、任意の完備な圏で、極限関手の自然同型 (3.8.2) の意味で極限が極限と交換することを証明せよ。(3.8.2) は、lim<sub>J</sub> : C<sup>I×J</sup> → C<sup>I</sup> の後に lim<sub>I</sub> : C<sup>I</sup> → C を合成した関手と、lim<sub>I</sub> : C<sup>I×J</sup> → C<sup>J</sup> の後に lim<sub>J</sub> : C<sup>J</sup> → C を合成した関手の間の自然同型である。</li>
+  <li><b>4.5.vi</b> — C の射 f : x → y がモノ射であることは、四角形
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 160" width="300" role="img" aria-label="上辺と左辺が x の恒等射、右辺と下辺が f : x → y の四角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="80" y="40" text-anchor="middle">x</text>
+  <text x="220" y="40" text-anchor="middle">x</text>
+  <text x="80" y="135" text-anchor="middle">x</text>
+  <text x="220" y="135" text-anchor="middle">y</text>
+  <line x1="94.0" y1="35.0" x2="206.0" y2="35.0" marker-end="url(#a1)"/>
+  <line x1="94.0" y1="130.0" x2="206.0" y2="130.0" marker-end="url(#a1)"/>
+  <line x1="80.0" y1="50.0" x2="80.0" y2="116.0" marker-end="url(#a1)"/>
+  <line x1="220.0" y1="50.0" x2="220.0" y2="116.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150" y="26" text-anchor="middle">1<tspan baseline-shift="sub" font-size="10">x</tspan></text>
+  <text class="lbl" x="150" y="150" text-anchor="middle">f</text>
+  <text class="lbl" x="70" y="88" text-anchor="end">1<tspan baseline-shift="sub" font-size="10">x</tspan></text>
+  <text class="lbl" x="230" y="88" text-anchor="start">f</text>
+</svg>
+</figure>
+  が引き戻しであることと同値であることを示せ。これから、右随伴がモノ射を保存し、左随伴がエピ射を保存することを導け。</li>
+  <li><b>4.5.vii</b> — 2 変数随伴の左随伴 F : A × B → C が、変数ごとに余極限を保存することを証明せよ。すなわち、各 A ∈ A と B ∈ B について、関手 F(A, −) : B → C と F(−, B) : A → C が余極限を保存することを証明せよ。F が積圏 A × B での余極限を保存するとは限らないことを示す例を見つけよ。2 つの右随伴 G : A<sup>op</sup> × C → B と H : B<sup>op</sup> × C → A について、対応する保存の結果を定式化せよ。</li>
+  <li><b>4.5.viii</b> — 補題4.5.11 を証明せよ。</li>
+  <li><b>4.5.ix</b> — 反映的部分圏
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 110" width="320" role="img" aria-label="D と C の間の随伴。上が左随伴である反映関手 L : C → D、下が右随伴である包含 D ↪ C">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="58" text-anchor="middle">D</text>
+  <text x="260" y="58" text-anchor="middle">C</text>
+  <path d="M 240 44 Q 160.0 14 80 44" marker-end="url(#a1)"/>
+  <path d="M 80 64 Q 160.0 94 240 64" marker-end="url(#a1)"/>
+  <path d="M 80 64 a 3.5 3.5 0 0 1 0 -7"/>
+  <text class="lbl" x="160" y="18" text-anchor="middle">L</text>
+  <text class="lbl" x="160" y="104" text-anchor="middle"></text>
+  <text class="lbl" x="160" y="58" text-anchor="middle">⊥</text>
+</svg>
+</figure>
+  を考える。
+    <ol class="roman">
+      <li>ηL = Lη であることと、これらの自然変換が同型であることを示せ。</li>
+      <li>対象 c ∈ C が包含 D ↪ C の本質的像に属すること、すなわち部分圏 D のある対象と同型であることは、η<sub>c</sub> が同型であることと同値であることを示せ。</li>
+      <li>D の本質的像は、L が同型に送る射のクラスについて局所的な対象 c からなることを示せ。すなわち、c が本質的像に属することは、Lf が D の同型であるような C のすべての射 f : a → b について、前に合成する写像 f<sup>∗</sup> : C(b, c) → C(a, c) が同型であることと同値である。これが、反映関手を局所化とも呼ぶ理由である。</li>
+    </ol>
+  </li>
+  <li><b>4.5.x</b> — 反映的部分圏の包含がすべての余極限を創出するとは限らないことを示す例を見つけよ。</li>
+</ul>
+
+</body>
+</html>

@@ -36,56 +36,52 @@ universe v u₁ u₂ u₃
 Hom(Fc, d) ≅ Hom(Gd, c) が存在するとき互いに左随伴であるといい、c ∈ C と d ∈ D について自然な同型
 Hom(d, Fc) ≅ Hom(c, Gd) が存在するとき互いに右随伴であるという。
 
-自然性は、定義4.1.1 と同じく、変数ごとの射の等式で書く。
-
-Mathlib はこの 2 つの概念を通常の随伴で書く。互いに左随伴は `F ⊣ G.rightOp`、互いに右随伴は
-`F.rightOp ⊣ G` である。
-
-statement の項 := 本の記法
-  F.obj (op c)    := Fc
-  G.rightOp       := d ↦ Gd : D → Cᵒᵖ
-  F.rightOp       := c ↦ Fc : C → Dᵒᵖ
+ここでは本の定義でなく、Mathlib の随伴で定義する。互いに左随伴は随伴 `F ⊣ G.rightOp`、互いに
+右随伴は随伴 `F.rightOp ⊣ G` である。本の定義の自然同型は、この定義から得る主張として置く。
 -/
 
+#check Functor.rightOp
 section
 
 variable {C : Type u₁} [Category.{v} C] {D : Type u₂} [Category.{v} D]
 
--- 互いに左随伴 : c, d について自然な全単射 Hom(Fc, d) ≅ Hom(Gd, c)
-structure MutualLeftAdjoint (F : Cᵒᵖ ⥤ D) (G : Dᵒᵖ ⥤ C) where
-  homEquiv : ∀ c d, (F.obj (op c) ⟶ d) ≃ (G.obj (op d) ⟶ c)
-  homEquiv_naturality_left : ∀ {c c' d} (h : c ⟶ c') (f : F.obj (op c) ⟶ d),
-    homEquiv c' d (F.map h.op ≫ f) = homEquiv c d f ≫ h
-  homEquiv_naturality_right : ∀ {c d d'} (f : F.obj (op c) ⟶ d) (k : d ⟶ d'),
-    homEquiv c d' (f ≫ k) = G.map k.op ≫ homEquiv c d f
+-- 互いに左随伴
+-- Hom(Fcᵒᵖ, d) ≅ Hom(cᵒᵖ, Gᵒᵖd)
+def MutualLeftAdjoint (F : Cᵒᵖ ⥤ D) (G : Dᵒᵖ ⥤ C) : Type _ :=
+  F ⊣ G.rightOp
 
--- 互いに右随伴 : c, d について自然な全単射 Hom(d, Fc) ≅ Hom(c, Gd)
-structure MutualRightAdjoint (F : Cᵒᵖ ⥤ D) (G : Dᵒᵖ ⥤ C) where
-  homEquiv : ∀ c d, (d ⟶ F.obj (op c)) ≃ (c ⟶ G.obj (op d))
-  homEquiv_naturality_left : ∀ {c' c d} (h : c' ⟶ c) (f : d ⟶ F.obj (op c)),
-    homEquiv c' d (f ≫ F.map h.op) = h ≫ homEquiv c d f
-  homEquiv_naturality_right : ∀ {c d d'} (k : d' ⟶ d) (f : d ⟶ F.obj (op c)),
-    homEquiv c d' (k ≫ f) = homEquiv c d f ≫ G.map k.op
+-- 互いに右随伴
+-- Hom(Fᵒᵖd, c) ≅ Hom(d, Gdᵒᵖ)
+def MutualRightAdjoint (F : Cᵒᵖ ⥤ D) (G : Dᵒᵖ ⥤ C) : Type _ :=
+  F.rightOp ⊣ G
 
 variable {F : Cᵒᵖ ⥤ D} {G : Dᵒᵖ ⥤ C}
 
-#check Functor.rightOp
+#check Coyoneda.objOpOp
 
--- 互いに左随伴な対から、随伴 F ⊣ (d ↦ Gd)
-def adjunctionRightOpOfMutualLeftAdjoint (σ : MutualLeftAdjoint F G) : F ⊣ G.rightOp :=
-  sorry
+-- 互いに左随伴な対の自然同型 Hom(Fc, d) ≅ Hom(Gd, c)
+def homIsoOfMutualLeftAdjoint (σ : MutualLeftAdjoint F G) :
+    F.rightOp ⋙ coyoneda ≅ (G.rightOp ⋙ coyoneda).flip := by
+  let σ' := σ.compCoyonedaIso
+  have HF : opOp C ⋙ F.op = F.rightOp  := rfl
+  have HG :(G.rightOp ⋙ coyoneda).flip = coyoneda.flip ⋙ (whiskeringLeft _ _ _).obj G.rightOp := rfl
+  rw [<- HF, CategoryTheory.Functor.assoc, HG]
+  clear HF HG
+  apply ((opOp C).isoWhiskerLeft σ').trans
+  refine (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight ?_ _
+  -- show : Hom_{Cᵒᵖ}(c, -) ≅ Hom_C(-, c)
+  exact NatIso.ofComponents fun c => Coyoneda.objOpOp c
 
--- 随伴 F ⊣ (d ↦ Gd) から、互いに左随伴な対
-def mutualLeftAdjointOfAdjunctionRightOp (σ : F ⊣ G.rightOp) : MutualLeftAdjoint F G :=
-  sorry
 
--- 互いに右随伴な対から、随伴 (c ↦ Fc) ⊣ G
-def rightOpAdjunctionOfMutualRightAdjoint (σ : MutualRightAdjoint F G) : F.rightOp ⊣ G :=
-  sorry
 
--- 随伴 (c ↦ Fc) ⊣ G から、互いに右随伴な対
-def mutualRightAdjointOfRightOpAdjunction (σ : F.rightOp ⊣ G) : MutualRightAdjoint F G :=
-  sorry
+
+-- 互いに右随伴な対の自然同型 Hom(d, Fc) ≅ Hom(c, Gd)
+def homIsoOfMutualRightAdjoint (σ : MutualRightAdjoint F G) :
+    F ⋙ yoneda ≅ (G ⋙ yoneda).flip := by
+  change F ⋙ yoneda ≅ coyoneda ⋙ (whiskeringLeft _ _ _).obj G
+  -- Hom_{Dᵒᵖ}(d, -) ≅ Hom_D(-, d)
+  let e : opOp D ⋙ coyoneda ≅ yoneda := NatIso.ofComponents fun d => Coyoneda.objOpOp d
+  exact F.isoWhiskerLeft e.symm ≪≫ σ.compCoyonedaIso
 
 end
 
@@ -93,18 +89,15 @@ end
 -- 命題4.4.4
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 /-
-関手 F : A → B について、各 b ∈ B に対して対象 Gb ∈ A と、a ∈ A について自然な同型
-
-  Hom(Fa, b) ≅ Hom(a, Gb)        (4.4.5)
-
-が与えられたとき、対応 G : ob B → ob A を関手 G : B → A に拡張して、同型の族 (4.4.5) が b ∈ B に
-ついても自然になるようにする方法が、ただ 1 つ存在する。このとき (4.4.5) は随伴 F ⊣ G をなす。
-
-仮定の a についての自然性は、射 h : a′ → a と f : Fa → b についての等式で書く。一意性は、(4.4.5) を
-b について自然にする射の対応 b → b′ ↦ Gb → Gb′ が 1 つに限ることとして書く。
+関手 F : A → B について、各 b ∈ B に対して関手 Hom(F-, b) : Aᵒᵖ → Set の表現、すなわち対象
+Gb ∈ A と a について自然な同型 (4.4.5) Hom(Fa, b) ≅ Hom(a, Gb) が与えられたとき、b を Gb に送る
+関手 G : B → A と、(4.4.5) を同型とする随伴 F ⊣ G が得られる。b を Gb に送り、(4.4.5) を同型と
+する F の右随伴は、射の行き先も G と等しい。
 -/
 
 section
+
+
 
 variable {A : Type u₁} [Category.{v} A] {B : Type u₂} [Category.{v} B]
 
@@ -112,32 +105,66 @@ variable {F : A ⥤ B} {G : B → A}
 
 #check Adjunction.rightAdjointOfEquiv
 
--- 対応 G : ob B → ob A を拡張した関手 G : B → A
-def rightAdjointOfEquiv' (e : ∀ a b, (F.obj a ⟶ b) ≃ (a ⟶ G b))
-    (he : ∀ {a' a b} (h : a' ⟶ a) (f : F.obj a ⟶ b), e a' b (F.map h ≫ f) = h ≫ e a b f) :
+-- Hom(F-, b) の表現 Gb を b ごとに指定して得られる関手 G : B → A
+def rightAdjointOfRepresentableBy (σ : ∀ b, (F.op ⋙ yoneda.obj b).RepresentableBy (G b)) :
     B ⥤ A where
   obj := G
-  map := sorry
-  map_id := sorry
-  map_comp := sorry
+  map {b b'} f := (σ b').homEquiv.symm ((σ b).homEquiv (𝟙 (G b)) ≫ f)
+  map_id b := by simp
+  map_comp {a b c} f g := by
+    apply (σ c).homEquiv.injective
+    have E := (σ b).homEquiv_eq ((σ b).homEquiv.symm ((σ a).homEquiv (𝟙 (G a)) ≫ f))
+    simp only [comp_obj, op_obj, yoneda_obj_obj, Equiv.apply_symm_apply, Functor.comp_map, op_map,
+      Quiver.Hom.unop_op, yoneda_obj_map, TypeCat.hom_ofHom, TypeCat.Fun.coe_mk] at E
+    simp [(σ c).homEquiv_comp, reassoc_of% E]
+
+
+
+
+
 
 #check Adjunction.adjunctionOfEquivRight
+#check Adjunction.mkOfHomEquiv
 
--- (4.4.5) のなす随伴 F ⊣ G
-def coreHomEquivOfEquivRight (e : ∀ a b, (F.obj a ⟶ b) ≃ (a ⟶ G b))
-    (he : ∀ {a' a b} (h : a' ⟶ a) (f : F.obj a ⟶ b), e a' b (F.map h ≫ f) = h ≫ e a b f) :
-    Adjunction.CoreHomEquiv F (rightAdjointOfEquiv' e he) where
-  homEquiv := e
-  homEquiv_naturality_left_symm := sorry
-  homEquiv_naturality_right := sorry
+-- (4.4.5) を同型とする随伴 F ⊣ G
+def adjunctionOfRepresentableBy
+    -- ∀ b, (Hom(-, G b) ≅ Hom(F-, d))
+    (σ : ∀ b, (F.op ⋙ yoneda.obj b).RepresentableBy (G b)) :
+    F ⊣ rightAdjointOfRepresentableBy σ :=
+  Adjunction.mkOfHomEquiv {
+    homEquiv a b := (σ b).homEquiv.symm
+    homEquiv_naturality_left_symm {a a'} b f g := by
+      erw [(σ b).homEquiv_comp f g]; rfl
+    homEquiv_naturality_right {a b b'} f g := by
+      simp only [rightAdjointOfRepresentableBy, comp_obj, op_obj, yoneda_obj_obj]
+      erw [(σ b').comp_homEquiv_symm]; congr 1
+      simp only [Functor.comp_map, op_obj, op_map, Quiver.Hom.unop_op, yoneda_obj_map, comp_obj,
+        yoneda_obj_obj, TypeCat.hom_ofHom, TypeCat.Fun.coe_mk]
+      rw [<- Category.assoc]; congr 1
+      have := (σ b).homEquiv_comp ((σ b).homEquiv.symm f) (𝟙 (G b))
+      dsimp only [comp_obj, op_obj, yoneda_obj_obj, Functor.comp_map, op_map, Quiver.Hom.unop_op,
+        yoneda_obj_map, TypeCat.hom_ofHom, TypeCat.Fun.coe_mk] at this
+      erw [<- this]
+      simp
+  }
 
--- (4.4.5) を b について自然にする射の対応は f ↦ Gf に限る
-theorem eq_rightAdjointOfEquiv_map (e : ∀ a b, (F.obj a ⟶ b) ≃ (a ⟶ G b))
-    (he : ∀ {a' a b} (h : a' ⟶ a) (f : F.obj a ⟶ b), e a' b (F.map h ≫ f) = h ≫ e a b f)
-    (γ : ∀ {b b' : B}, (b ⟶ b') → (G b ⟶ G b'))
-    (hγ : ∀ {a b b'} (f : F.obj a ⟶ b) (k : b ⟶ b'), e a b' (f ≫ k) = e a b f ≫ γ k)
-    {b b' : B} (k : b ⟶ b') : γ k = (rightAdjointOfEquiv' e he).map k :=
-  sorry
+#check Adjunction.representableBy
+#print Functor.RepresentableBy
+
+
+-- Hom(F-, b) の表現から得られる F の右随伴の一意性
+theorem rightAdjointOfRepresentableBy_representableBy {G' : B ⥤ A} (τ : F ⊣ G') :
+    rightAdjointOfRepresentableBy τ.representableBy = G' := by
+  apply CategoryTheory.Functor.ext ?_ ?_
+  · intro b; simp [rightAdjointOfRepresentableBy]
+  · intro b b' f
+    simp only [rightAdjointOfRepresentableBy, comp_obj, op_obj, yoneda_obj_obj,
+      Adjunction.representableBy_homEquiv, Equiv.symm_symm, eqToHom_naturality, eqToHom_refl,
+      Category.id_comp]
+    rw [τ.homEquiv_apply, τ.homEquiv_symm_apply]
+    rw [F.map_id, Category.id_comp, G'.map_comp, τ.right_triangle_components_assoc]
+    erw [eqToHom_refl]; simp
+
 
 /-
 双対の主張は、関手 G : B → A について、各 a ∈ A に対して対象 Fa ∈ B と、b ∈ B について自然な同型
@@ -164,18 +191,10 @@ end
 (iii) (i) と (ii) の仮定がどちらも成り立つとき、各 c ∈ C について、関手 G(−, c) : Aᵒᵖ → B と
     H(−, c) : Bᵒᵖ → A は互いに右随伴である。
 
-双関手は、積圏からの関手 A × B → C でなく、関手圏への関手 A → C^B で書く。Mathlib の 2 変数の
-随伴がこの形を使う。b と c についての自然性は、a ごとの同型が随伴 F(a, −) ⊣ G_a の同型である
-ことに含まれるので、宣言にするのは a についての自然性である。一意性は、同型を a について自然に
-する自然変換の対応 a → a′ ↦ G_{a′} ⇒ G_a が 1 つに限ることとして書く。
+双関手は、積圏からの関手 A × B → C でなく、関手圏への関手 A → C^B で書く。
 
-(ii) は、(i) を F の 2 つの変数を入れ替えた双関手に当てはめたものなので、宣言を置かない。
-
-statement の項 := 本の記法
-  F.obj a                         := F(a, −)
-  F.flip.obj b                    := F(−, b)
-  (rightAdjoint₂ σ).flip.obj c    := G(−, c)
-  (rightAdjoint₂ τ).flip.obj c    := H(−, c)
+(i) の「G(a, −) ≔ G_a を満たし、同型が 3 つの変数すべてについて自然」は、Mathlib の `F ⊣₂ G` に
+あたる。(ii) は、(i) を F の 2 つの変数を入れ替えた双関手に当てはめたものなので、宣言を置かない。
 -/
 
 section
@@ -185,33 +204,119 @@ variable {A : Type u₁} [Category.{v} A] {B : Type u₂} [Category.{v} B]
 
 variable {F : A ⥤ B ⥤ C} {G : A → C ⥤ B}
 
+#print ParametrizedAdjunction
+
+-- a ごとの随伴 F(a, −) ⊣ G(a, −) の族で、同型 Hom(F(a, b), c) ≅ Hom(b, G(a, c)) が a についても自然なもの
+structure MyParametrizedAdjunction (F : A ⥤ B ⥤ C) (G : Aᵒᵖ ⥤ C ⥤ B) where
+  adj (a : A) : F.obj a ⊣ G.obj (op a)
+  unit_whiskerRight_map {a a' : A} (f : a ⟶ a') :
+    (adj a).unit ≫ whiskerRight (F.map f) _ = (adj a').unit ≫ whiskerLeft _ (G.map f.op)
+
 -- G(a, −) ≔ G_a を満たす双関手 G : Aᵒᵖ × C → B
 def rightAdjoint₂ (σ : ∀ a, F.obj a ⊣ G a) : Aᵒᵖ ⥤ C ⥤ B where
   obj a := G (unop a)
-  map := sorry
-  map_id := sorry
-  map_comp := sorry
+  map {a a'} f := {
+    app c := by
+      apply ((σ a'.unop).homEquiv ((G a.unop).obj c) c).toFun
+      apply  (F.map f.unop).app ((G a.unop).obj c) ≫ _
+      apply ((σ a.unop).homEquiv  ((G (unop a)).obj c) c).invFun
+      exact 𝟙 _
+    naturality {c c'} g := by
+      simp only [Equiv.invFun_as_coe, Equiv.toFun_as_coe]
+      erw [(σ a'.unop).homEquiv_apply, (σ a'.unop).homEquiv_apply]
+      erw [(σ a.unop).homEquiv_symm_apply, (σ a.unop).homEquiv_symm_apply]
+      simp only [comp_obj, CategoryTheory.Functor.map_id, Category.id_comp, map_comp,
+        Category.assoc]
+      rw [<- (σ a'.unop).unit_naturality_assoc]
+      rw [<- (G a'.unop).map_comp, <- (G a'.unop).map_comp]
+      rw [(F.map f.unop).naturality_assoc, (σ a.unop).counit_naturality]
+      simp
+  }
+  map_id a := by ext c; simp
+  map_comp {x y z} f g := by
+    ext c; simp only [unop_comp, map_comp, NatTrans.comp_app, Equiv.invFun_as_coe, Category.assoc,
+      Equiv.toFun_as_coe]
+    erw [(σ z.unop).homEquiv_apply, (σ z.unop).homEquiv_apply, (σ y.unop).homEquiv_apply]
+    erw [(σ x.unop).homEquiv_symm_apply, (σ y.unop).homEquiv_symm_apply]
+    simp only [comp_obj, CategoryTheory.Functor.map_id, Category.id_comp, map_comp, Category.assoc]
+    rw [<- (σ (unop z)).unit_naturality_assoc]
+    rw [<- (σ (unop z)).unit_naturality_assoc]
+    rw [<- (σ (unop z)).unit_naturality_assoc]
+    slice_rhs 4 6 => rw [<- (G (unop z)).map_comp, <- (G (unop z)).map_comp]
+    rw [(F.map g.unop).naturality_assoc, (σ (unop y)).counit_naturality]
+    simp only [map_comp]
+    slice_rhs 2 5 =>
+      rw [<- map_comp, <- map_comp, <- map_comp]
+      rw [(F.map g.unop).naturality_assoc]
+      rw [(σ (unop y)).counit_naturality]
+      rw [(F.map g.unop).naturality_assoc]
+      rw [(σ (unop y)).left_triangle_components_assoc]
+    simp
 
--- 同型 Hom(F(a, b), c) ≅ Hom(b, G(a, c)) は a について自然
-theorem homEquiv_naturality_rightAdjoint₂_map (σ : ∀ a, F.obj a ⊣ G a) {a a' : A} (f : a ⟶ a')
-    {b : B} {c : C} (g : (F.obj a').obj b ⟶ c) :
-    (σ a).homEquiv b c ((F.map f).app b ≫ g) =
-      (σ a').homEquiv b c g ≫ ((rightAdjoint₂ σ).map f.op).app c :=
-  sorry
 
--- 同型を a について自然にする自然変換の対応は f ↦ G(f, −) に限る
-theorem eq_rightAdjoint₂_map (σ : ∀ a, F.obj a ⊣ G a)
-    (γ : ∀ {a a' : A}, (a ⟶ a') → (G a' ⟶ G a))
-    (hγ : ∀ {a a' : A} (f : a ⟶ a') {b : B} {c : C} (g : (F.obj a').obj b ⟶ c),
-      (σ a).homEquiv b c ((F.map f).app b ≫ g) = (σ a').homEquiv b c g ≫ (γ f).app c)
-    {a a' : A} (f : a ⟶ a') : γ f = (rightAdjoint₂ σ).map f.op :=
-  sorry
+
+-- 各 a での随伴を F(a, −) ⊣ G_a とする F ⊣₂ G
+def parametrizedAdjunctionOfAdjunctions (σ : ∀ a, F.obj a ⊣ G a) :
+    F ⊣₂ rightAdjoint₂ σ :=
+  ParametrizedAdjunction.mk' σ (by
+    intro a a' f b c g
+    simp only [rightAdjoint₂, Equiv.invFun_as_coe, Equiv.toFun_as_coe, Quiver.Hom.unop_op]
+    erw [(σ a).homEquiv_apply, (σ a).homEquiv_apply]
+    erw [(σ a').homEquiv_apply, (σ a').homEquiv_symm_apply]
+    simp only [comp_obj, map_comp, CategoryTheory.Functor.map_id, Category.id_comp, Category.assoc]
+    rw [<- (σ a).unit_naturality_assoc, <- (σ a).unit_naturality_assoc]
+    slice_rhs 3 4 => rw [<- map_comp, (F.map f).naturality]
+    slice_rhs 3 4 => rw  [<- map_comp, Category.assoc, (σ a').counit_naturality]
+    rw [<- map_comp, <- map_comp]
+    congr 1; congr 1
+    rw [<- Category.assoc, <- Category.assoc]
+    congr 1
+    rw [(F.map f).naturality, Category.assoc, (σ a').left_triangle_components]
+    simp)
+
+-- 各 a の右随伴から得られる双関手の一意性
+theorem rightAdjoint₂_adj {G' : Aᵒᵖ ⥤ C ⥤ B} (τ : F ⊣₂ G') :
+    rightAdjoint₂ τ.adj = G' := by
+  apply CategoryTheory.Functor.ext (by simp [rightAdjoint₂]) ?_
+  intro a a' f; ext c
+  simp only [rightAdjoint₂, op_unop, Equiv.invFun_as_coe, Equiv.toFun_as_coe, eqToHom_refl,
+    eqToHom_naturality, Category.id_comp]
+  rw [Adjunction.homEquiv_apply, Adjunction.homEquiv_symm_apply]
+  simp only [comp_obj, CategoryTheory.Functor.map_id, Category.id_comp, map_comp]
+  have E := τ.unit_whiskerRight_map f.unop
+  have Ea := congr_app E ((G'.obj a).obj c)
+  simp only [id_obj, op_unop, comp_obj, NatTrans.comp_app, whiskerRight_app, Quiver.Hom.op_unop,
+    whiskerLeft_app] at Ea
+  rw [<- Category.assoc, Ea, Category.assoc]; clear Ea
+  rw [<- (G'.map f).naturality, (τ.adj (unop a)).right_triangle_components_assoc]
+
 
 -- G(−, c) と H(−, c) は互いに右随伴
-def flipObjRightOpAdjunction {H : B → C ⥤ A} (σ : ∀ a, F.obj a ⊣ G a)
-    (τ : ∀ b, F.flip.obj b ⊣ H b) (c : C) :
-    ((rightAdjoint₂ σ).flip.obj c).rightOp ⊣ (rightAdjoint₂ τ).flip.obj c :=
-  sorry
+def mutualRightAdjointFlipObj
+    {G : Aᵒᵖ ⥤ C ⥤ B} {H : Bᵒᵖ ⥤ C ⥤ A}
+    (σ : F ⊣₂ G) (τ : F.flip ⊣₂ H) (c : C) :
+    MutualRightAdjoint (G.flip.obj c) (H.flip.obj c) := by
+  apply Adjunction.mkOfHomEquiv
+  refine {
+    homEquiv a b :=
+       (opEquiv _ _).trans (((σ.adj a).homEquiv b.unop c).symm.trans ((τ.adj b.unop).homEquiv a c))
+    homEquiv_naturality_right {a b b'} f g := by
+      simp only [rightOp_obj, flip_obj_obj, opEquiv, op_unop, Equiv.trans_apply, Equiv.coe_fn_mk,
+        unop_comp, flip_obj_map] at ⊢ f
+      erw [σ.homEquiv_symm_naturality_two g.unop f.unop]
+      erw [<- τ.homEquiv_naturality_one]
+      rfl
+    homEquiv_naturality_left_symm {a a' b} f g := by
+      simp only [flip_obj_obj, rightOp_obj, opEquiv, op_unop, Equiv.symm_trans, Equiv.symm_symm,
+        Equiv.symm_mk, Equiv.trans_apply, Equiv.coe_fn_mk, rightOp_map, flip_obj_map] at g ⊢
+      erw [τ.homEquiv_symm_naturality_two f g]
+      simp only [flip_obj_obj, flip_obj_map, op_unop]
+      erw [σ.homEquiv_naturality_one]
+      rfl
+  }
+
+
+
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- 定義4.4.7
@@ -222,18 +327,8 @@ c ∈ C について自然な同型 Hom(F(a, b), c) ≅ Hom(b, G(a, c)) ≅ Hom(
 F がモノイダル積であるとき、G を F の左閉包、H を F の右閉包という。両方の閉包が存在する F を
 双閉といい、F : C × C → C が双閉で 2 つの引数について自然に対称であるとき、F は閉であるという。
 
-Mathlib の `F ⊣₂ G` は、F と G だけについての構造 `ParametrizedAdjunction F G` の記法である。
-これは a ごとの随伴 F(a, −) ⊣ G(a, −) の族で、同型 Hom(F(a, b), c) ≅ Hom(b, G(a, c)) が a に
-ついても自然なものである。2 変数随伴は `F ⊣₂ G` と `F.flip ⊣₂ H` の組で書く。
-
-`ParametrizedAdjunction` は、a についての自然性を随伴の単位の等式で持つ。同型の等式から単位の
-等式を得るのが `ParametrizedAdjunction.mk'` で、逆が
-`ParametrizedAdjunction.homEquiv_naturality_one` である。
+2 変数随伴は `F ⊣₂ G` と `F.flip ⊣₂ H` の組で書く。
 -/
-
-#print ParametrizedAdjunction
-#check ParametrizedAdjunction.mk'
-#check ParametrizedAdjunction.homEquiv_naturality_one
 
 -- 2 変数随伴
 structure TwoVariableAdjunction (F : A ⥤ B ⥤ C) (G : Aᵒᵖ ⥤ C ⥤ B) (H : Bᵒᵖ ⥤ C ⥤ A) where
@@ -241,12 +336,6 @@ structure TwoVariableAdjunction (F : A ⥤ B ⥤ C) (G : Aᵒᵖ ⥤ C ⥤ B) (H
   adj₁ : F ⊣₂ G
   -- Hom(F(a, b), c) ≅ Hom(a, H(b, c))
   adj₂ : F.flip ⊣₂ H
-
--- 変数ごとの右随伴を持つ双関手から命題4.4.6 によって得られる 2 変数随伴
-def twoVariableAdjunctionOfRightAdjoints {H : B → C ⥤ A} (σ : ∀ a, F.obj a ⊣ G a)
-    (τ : ∀ b, F.flip.obj b ⊣ H b) :
-    TwoVariableAdjunction F (rightAdjoint₂ σ) (rightAdjoint₂ τ) :=
-  sorry
 
 end
 
@@ -256,23 +345,82 @@ end
 /-
 デカルト閉圏とは、有限積を持つ圏 C であって、積の双関手 − × − : C × C → C が閉であるものをいう。
 
-積の双関手は 2 つの引数について自然に対称なので、閉であることは双閉であること、すなわち
-2 変数随伴の F であることである。
+積の双関手が閉であることは、積の双関手が 2 つの引数について自然に対称なので、2 変数随伴の F で
+あることである。ここでは、双関手 G : Cᵒᵖ × C → C と、a, b, c ∈ C について自然な同型
+Hom(a × b, c) ≅ Hom(b, G(a, c)) を持つことを定義にし、積の双関手が 2 変数随伴の F であることは、
+この定義から得る主張として置く。もう一方の同型 Hom(a × b, c) ≅ Hom(a, H(b, c)) は、H を G と
+同じ双関手に取って得られる。
 
 Mathlib は、デカルト閉圏を、積をテンソル積とするモノイダル圏 `CartesianMonoidalCategory C` が
 `MonoidalClosed C` であることとして書く。
-
-statement の項 := 本の記法
-  prod.functor    := − × − : C × C → C
 -/
 
 #check prod.functor
 
 -- デカルト閉圏
 structure CartesianClosed (C : Type u₁) [Category.{v} C] [HasFiniteProducts C] where
-  leftClosure : Cᵒᵖ ⥤ C ⥤ C
-  rightClosure : Cᵒᵖ ⥤ C ⥤ C
-  adj : TwoVariableAdjunction prod.functor leftClosure rightClosure
+  closure : Cᵒᵖ ⥤ C ⥤ C
+  -- Hom(a × b, c) ≅ Hom(b, closure(a, c))
+  adj : prod.functor ⊣₂ closure
+
+-- 積の因子の入れ替え a × − ≅ − × a
+@[simps!]
+noncomputable def prodFunctorObjIsoFlipObj {C : Type u₁} [Category.{v} C] [HasFiniteProducts C]
+    (a : C) : prod.functor.obj a ≅ prod.functor.flip.obj a := by
+  apply NatIso.ofComponents (fun b => Limits.prod.braiding a b) ?_
+  intro b b' f
+  simp only [flip_obj_obj, prod.functor_obj_map, prod.braiding_hom, flip_obj_map,
+    prod.functor_map_app]
+  erw [prod.lift_map, Category.comp_id]
+  apply prod.hom_ext
+  · erw [prod.lift_fst, Category.assoc, prod.lift_fst, prod.map_snd]; rfl
+  · erw [Category.assoc, prod.lift_snd, prod.lift_snd, prod.map_fst, Category.comp_id]
+
+-- Hom(a × b, c) ≅ Hom(a, closure(b, c))
+noncomputable def CartesianClosed.flipAdj {C : Type u₁} [Category.{v} C] [HasFiniteProducts C]
+    (σ : CartesianClosed C) : prod.functor.flip ⊣₂ σ.closure where
+  adj a := (σ.adj.adj a).ofNatIsoLeft (prodFunctorObjIsoFlipObj a)
+  unit_whiskerRight_map {a a'} f := by
+    simp only [Adjunction.ofNatIsoLeft_unit, Category.assoc]
+    ext b;
+    simp only [id_obj, comp_obj, flip_obj_obj, NatTrans.comp_app, whiskerRight_app, flip_map_app,
+      prod.functor_obj_map, whiskerLeft_app, NatTrans.naturality]
+    rw [prodFunctorObjIsoFlipObj_hom_app, prodFunctorObjIsoFlipObj_hom_app]
+    simp only [prod.functor]
+    have E := congr_app (σ.adj.unit_whiskerRight_map f) b
+    simp only [id_obj, prod.functor, comp_obj, NatTrans.comp_app, whiskerRight_app,
+      whiskerLeft_app] at E
+    slice_rhs 1 3 =>
+      rw [<- Category.assoc, <- E, Category.assoc, <- map_comp]
+      rw [prod.comp_lift, prod.map_fst, prod.map_snd, Category.comp_id]
+    slice_lhs 1 3 =>
+      rw [<- map_comp, prod.lift_map, Category.comp_id]
+
+-- 同型 Hom(a × b, c) ≅ Hom(a, closure(b, c)) からデカルト閉圏の構造を得る
+noncomputable def CartesianClosed.ofFlipAdj {C : Type u₁} [Category.{v} C] [HasFiniteProducts C]
+    (closure : Cᵒᵖ ⥤ C ⥤ C) (adj : prod.functor.flip ⊣₂ closure) : CartesianClosed C where
+  closure := closure
+  adj := {
+    adj c := (adj.adj c).ofNatIsoLeft (prodFunctorObjIsoFlipObj c).symm
+    unit_whiskerRight_map {x y} f := by
+      simp only [Adjunction.ofNatIsoLeft_unit, Iso.symm_hom, Category.assoc]
+      rw [<- Functor.whiskerRight_comp]
+      have E : ((prodFunctorObjIsoFlipObj x).inv ≫ prod.functor.map f) = prod.functor.flip.map f ≫ (prodFunctorObjIsoFlipObj y).inv := by {
+        ext c; simp only [flip_obj_obj, NatTrans.comp_app, prodFunctorObjIsoFlipObj_inv_app,
+          prod.functor_map_app, flip_map_app, prod.functor_obj_map]
+        apply prod.hom_ext
+        · erw [Category.assoc, prod.map_fst, <- Category.assoc, prod.lift_fst]
+          erw [Category.assoc, prod.lift_fst, prod.map_snd]; rfl
+        · erw [Category.assoc, prod.map_snd, <- Category.assoc, prod.lift_snd]
+          erw [Category.assoc, prod.lift_snd, prod.map_fst]; rfl
+      }
+      rw [E, Functor.whiskerRight_comp]
+      erw [<- Category.assoc, adj.unit_whiskerRight_map f]
+      rw [Category.assoc, Functor.whiskerLeft_comp_whiskerRight]
+  }
+
+
+
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- 補題4.4.11
@@ -284,64 +432,236 @@ structure CartesianClosed (C : Type u₁) [Category.{v} C] [HasFiniteProducts C]
 
   G^F(c) ≔ {Hom(c, −) × F ⇒ G}        (4.4.13)
 
-で定義し、自然変換 ev : G^F × F ⇒ G を定義して、β : H ⇒ G^F を ev ⋅ (β × F) : H × F ⇒ G に
-送る写像が全単射
+で定義し、自然変換 ev : G^F × F ⇒ G を定義して、β : H ⇒ G^F を (β × F) ≫ ev : H × F ⇒ G に
+送る写像が H について自然な全単射
 
   {H × F ⇒ G} ≅ {H ⇒ G^F}        (4.4.12)
 
 であることを示す。
-
-関手 H, F : C → Set の積 H × F は、対象ごとの積 c ↦ Hc × Fc で書く。Mathlib の
-`FunctorToTypes.prod H F` である。Mathlib は G^F を `F.functorHom G` と書き、(4.4.12) を
-`FunctorToTypes.functorHomEquiv` に持つ。
-
-`FunctorToTypes.prod.fst` と `FunctorToTypes.prod.snd` は積 H × F の 2 つの射影で、
-`FunctorToTypes.prod.lift` は自然変換の対 K ⇒ H, K ⇒ F から K ⇒ H × F を得る。
-
-statement の項 := 本の記法
-  FunctorToTypes.prod H F    := H × F
-  FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ β) FunctorToTypes.prod.snd
-                             := β × F : H × F ⇒ G^F × F
 -/
 
 section
 
 variable {C : Type v} [SmallCategory C]
 
-#check FunctorToTypes.prod
+-- G^F
 #check Functor.functorHom
 
+#check Functor.whiskeringLeft
+
 -- G^F : c ↦ {Hom(c, −) × F ⇒ G}
-def functorExp (F G : C ⥤ Type v) : C ⥤ Type v :=
-  sorry
+noncomputable def functorExp (F G : C ⥤ Type v) : C ⥤ Type v :=
+  coyoneda.rightOp ⋙ (prod.functor.flip.obj F).op ⋙ yoneda.obj G
+
+-- 関手の積 H × F : c ↦ Hc × Fc
+#check FunctorToTypes.prod
 
 -- ev : G^F × F ⇒ G
-def functorExpEv (F G : C ⥤ Type v) : FunctorToTypes.prod (functorExp F G) F ⟶ G :=
-  sorry
+noncomputable def functorExpEv (F G : C ⥤ Type v) :
+    FunctorToTypes.prod (functorExp F G) F ⟶ G where
+  app c := TypeCat.ofHom <| fun p =>
+    p.1.app c ((FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv.app c ⟨𝟙 c, p.2⟩)
+  naturality {c c'} f := by
+    ext ⟨(σ : coyoneda.obj (op c) ⨯ F ⟶ G), Fc⟩
+    have E : (FunctorToTypes.binaryProductIso (coyoneda.obj (op c')) F).inv ≫
+          prod.map (coyoneda.map f.op) (𝟙 F) =
+        FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ coyoneda.map f.op)
+            FunctorToTypes.prod.snd ≫
+          (FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv := by
+      apply prod.hom_ext <;>
+        simp [reassoc_of% FunctorToTypes.binaryProductIso_inv_comp_fst]
+    change σ.app c' (((FunctorToTypes.binaryProductIso (coyoneda.obj (op c')) F).inv ≫
+        prod.map (coyoneda.map f.op) (𝟙 F)).app c' ⟨𝟙 c', F.map f Fc⟩) =
+      G.map f (σ.app c
+        ((FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv.app c ⟨𝟙 c, Fc⟩))
+    have N : (coyoneda.obj (op c) ⨯ F).map f
+          ((FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv.app c ⟨𝟙 c, Fc⟩) =
+        (FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv.app c'
+          ⟨𝟙 c ≫ f, F.map f Fc⟩ :=
+      (NatTrans.naturality_apply _ f _).symm
+    rw [E, ← NatTrans.naturality_apply, N, Category.id_comp]
+    change σ.app c' ((FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv.app c'
+      ⟨f ≫ 𝟙 c', F.map f Fc⟩) = _
+    rw [Category.comp_id]
 
+-- {G ⇒ H^F} ≅ {F × G ⇒ H}
 #check FunctorToTypes.functorHomEquiv
 
--- (4.4.12) の全単射 {H × F ⇒ G} ≅ {H ⇒ G^F}
-def functorExpHomEquiv (F G H : C ⥤ Type v) :
-    (FunctorToTypes.prod H F ⟶ G) ≃ (H ⟶ functorExp F G) :=
-  sorry
+-- 極限としての積 H ⨯ F と `FunctorToTypes.prod H F` の同型
+#check FunctorToTypes.binaryProductIso
 
-#check @FunctorToTypes.prod.fst
-#check @FunctorToTypes.prod.snd
-#check @FunctorToTypes.prod.lift
+#check coyonedaEquiv_comp
 
--- β : H ⇒ G^F の転置は ev ⋅ (β × F)
-theorem functorExpHomEquiv_symm_apply (F G H : C ⥤ Type v) (β : H ⟶ functorExp F G) :
-    (functorExpHomEquiv F G H).symm β =
-      FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ β) FunctorToTypes.prod.snd ≫
-        functorExpEv F G :=
-  sorry
+-- 元 Hc に対応する自然変換 Hom(c, −) ⇒ H に σ を合成したものは、元 σ_c(Hc) に対応する自然変換
+theorem coyonedaEquiv_symm_comp {H K : C ⥤ Type v} {c : C} (Hc : H.obj c) (σ : H ⟶ K) :
+    coyonedaEquiv.symm Hc ≫ σ = coyonedaEquiv.symm (σ.app c Hc) := by
+  symm
+  rw [Equiv.symm_apply_eq, coyonedaEquiv_comp]; simp
+
+
+-- (4.4.12): H について自然な同型 {H × F ⇒ G} ≅ {H ⇒ G^F}
+noncomputable def functorExpIso (F G : C ⥤ Type v) :
+    (prod.functor.flip.obj F).op ⋙ yoneda.obj G ≅ yoneda.obj (functorExp F G) := by
+  apply NatIso.ofComponents ?_ ?_
+  · intro H
+    refine {
+      hom := TypeCat.ofHom fun (σ : unop H ⨯ F ⟶ G) => {
+        app c := TypeCat.ofHom fun Hc => prod.map (coyonedaEquiv.symm Hc) (𝟙 F) ≫ σ
+        naturality {c c'} f := by
+          ext Hc
+          change prod.map (coyonedaEquiv.symm ((unop H).map f Hc)) (𝟙 F) ≫ σ =
+            prod.map (coyoneda.map f.op) (𝟙 F) ≫ prod.map (coyonedaEquiv.symm Hc) (𝟙 F) ≫ σ
+          rw [coyonedaEquiv_symm_map, prod.map_comp_id, Category.assoc] }
+      inv := TypeCat.ofHom fun (σ : unop H ⟶ functorExp F G) =>
+        (FunctorToTypes.binaryProductIso (unop H) F).hom ≫
+          FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ σ) FunctorToTypes.prod.snd ≫
+            functorExpEv F G
+      hom_inv_id := by
+        ext (σ : unop H ⨯ F ⟶ G)
+        apply NatTrans.ext; ext c (p : (unop H ⨯ F).obj c)
+        set P := (FunctorToTypes.binaryProductIso (unop H) F).hom.app c p
+        have E : (FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv ≫
+              prod.map (coyonedaEquiv.symm P.1) (𝟙 F) =
+            FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ coyonedaEquiv.symm P.1)
+                FunctorToTypes.prod.snd ≫
+              (FunctorToTypes.binaryProductIso (unop H) F).inv := by
+          apply prod.hom_ext <;>
+            simp [reassoc_of% FunctorToTypes.binaryProductIso_inv_comp_fst]
+        change σ.app c (((FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv ≫
+          prod.map (coyonedaEquiv.symm P.1) (𝟙 F)).app c ⟨𝟙 c, P.2⟩) = σ.app c p
+        rw [E]
+        change σ.app c ((FunctorToTypes.binaryProductIso (unop H) F).inv.app c
+          ⟨(coyonedaEquiv.symm P.1).app c (𝟙 c), P.2⟩) = σ.app c p
+        rw [coyonedaEquiv_symm_app_apply, Functor.map_id_apply]
+        change σ.app c ((FunctorToTypes.binaryProductIso (unop H) F).inv.app c P) = σ.app c p
+        simp [P]
+      inv_hom_id := by
+        ext (σ : unop H ⟶ functorExp F G)
+        apply NatTrans.ext; ext c Hc
+        set β : coyoneda.obj (op c) ⨯ F ⟶ G := σ.app c Hc
+        change prod.map (coyonedaEquiv.symm Hc) (𝟙 F) ≫
+          (FunctorToTypes.binaryProductIso (unop H) F).hom ≫
+            FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ σ) FunctorToTypes.prod.snd ≫
+              functorExpEv F G = β
+        have E₁ : prod.map (coyonedaEquiv.symm Hc) (𝟙 F) ≫
+              (FunctorToTypes.binaryProductIso (unop H) F).hom =
+            (FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).hom ≫
+              FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ coyonedaEquiv.symm Hc)
+                FunctorToTypes.prod.snd := by
+          rw [← Iso.eq_comp_inv, Category.assoc, ← Iso.inv_comp_eq]
+          apply prod.hom_ext <;>
+            simp [reassoc_of% FunctorToTypes.binaryProductIso_inv_comp_fst]
+        have E₂ : (FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ coyonedaEquiv.symm Hc)
+                FunctorToTypes.prod.snd :
+                FunctorToTypes.prod (coyoneda.obj (op c)) F ⟶ FunctorToTypes.prod (unop H) F) ≫
+              FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ σ) FunctorToTypes.prod.snd =
+            FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ coyonedaEquiv.symm Hc ≫ σ)
+              FunctorToTypes.prod.snd :=
+          rfl
+        rw [reassoc_of% E₁, reassoc_of% E₂, coyonedaEquiv_symm_comp]
+        apply NatTrans.ext; ext x p
+        set P := (FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).hom.app x p
+        have E₄ : (FunctorToTypes.binaryProductIso (coyoneda.obj (op x)) F).inv ≫
+              prod.map (coyoneda.map P.1.op) (𝟙 F) =
+            FunctorToTypes.prod.lift (FunctorToTypes.prod.fst ≫ coyoneda.map P.1.op)
+                FunctorToTypes.prod.snd ≫
+              (FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv := by
+          apply prod.hom_ext <;>
+            simp [reassoc_of% FunctorToTypes.binaryProductIso_inv_comp_fst]
+        change β.app x (((FunctorToTypes.binaryProductIso (coyoneda.obj (op x)) F).inv ≫
+          prod.map (coyoneda.map P.1.op) (𝟙 F)).app x ⟨𝟙 x, P.2⟩) = β.app x p
+        rw [E₄]
+        change β.app x ((FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv.app x
+          ⟨P.1 ≫ 𝟙 x, P.2⟩) = β.app x p
+        rw [Category.comp_id]
+        change β.app x ((FunctorToTypes.binaryProductIso (coyoneda.obj (op c)) F).inv.app x P) =
+          β.app x p
+        simp [P]
+    }
+  · intro H K σ
+    ext τ
+    simp only [yoneda_obj_obj, comp_obj, op_obj, flip_obj_obj, Functor.comp_map, op_map,
+      flip_obj_map, prod.functor_map_app, yoneda_obj_map, TypeCat.Fun.toFun_apply, comp_apply,
+      ConcreteCategory.hom_ofHom, TypeCat.Fun.coe_mk]
+    ext c Ck
+    simp only [TypeCat.Fun.toFun_apply, NatTrans.comp_app, comp_apply]
+    erw [TypeCat.Fun.mk_apply, TypeCat.Fun.mk_apply, TypeCat.Fun.mk_apply]
+    erw [<- Category.assoc]
+    congr; simp only [EquivLike.coe_apply]
+    erw [Quiver.Hom.unop_op, prod.map_map, Category.comp_id]
+    congr
+    symm
+    rw [Equiv.symm_apply_eq, coyonedaEquiv_comp]
+    simp
 
 #check FunctorToTypes.monoidalClosed
 
 -- Set^C はデカルト閉
-def cartesianClosedFunctorToType : CartesianClosed (C ⥤ Type v) :=
-  sorry
+noncomputable def cartesianClosedFunctorToType : CartesianClosed (C ⥤ Type v) := by
+  apply CartesianClosed.ofFlipAdj ?closure ?adj
+  case closure := {
+    obj F := {
+      obj G := functorExp F.unop G
+      map {G G'} σ := (coyoneda.rightOp ⋙ (prod.functor.flip.obj (unop F)).op).whiskerLeft (yoneda.map σ)
+    }
+    map {F F'} σ := {
+      app G := Functor.whiskerRight ((coyoneda (C := C)).rightOp.whiskerLeft (NatTrans.op (prod.functor.flip.map σ.unop)))  (yoneda.obj G)
+      naturality {G G'} τ := by
+        ext c ε; erw [NatTrans.comp_app]
+    }
+  }
+  case adj := {
+    adj F := by
+      -- simp only
+      apply Adjunction.mkOfHomEquiv
+      refine {
+        homEquiv G G' := ((functorExpIso F G').app (op G)).toEquiv
+        homEquiv_naturality_left_symm {G G' H} σ (τ : G' ⟶ functorExp F H) :=
+          congr_arg (fun e => e.hom τ) ((functorExpIso F H).inv.naturality σ.op)
+        homEquiv_naturality_right {G H H'} σ τ := by
+          ext c Gc
+          simp only [flip_obj_obj, comp_obj, op_obj, yoneda_obj_obj, functorExpIso, rightOp_obj,
+            NatIso.ofComponents.app, Iso.toEquiv_apply, ConcreteCategory.hom_ofHom,
+            TypeCat.Fun.toFun_apply]
+          conv =>
+             arg 1; arg 1; arg 1; erw [TypeCat.Fun.mk_apply]; simp only
+
+          conv =>
+            arg 2; arg 1; arg 1; erw [TypeCat.Fun.mk_apply, NatTrans.comp_app];
+            simp only [whiskerLeft_app,comp_obj, rightOp_obj, op_obj, flip_obj_obj, yoneda_map_app]
+          erw [comp_apply]
+          simp only [ConcreteCategory.hom_ofHom]
+          erw [TypeCat.Fun.mk_apply, TypeCat.Fun.mk_apply]
+      }
+    unit_whiskerRight_map {F F'} σ := by
+      ext G c (Gc : G.obj c)
+      simp only [comp_obj, flip_obj_obj, id_obj, op_obj, yoneda_obj_obj, functorExpIso, rightOp_obj,
+        NatIso.ofComponents.app, NatTrans.comp_app, Adjunction.mkOfHomEquiv_unit_app,
+        Iso.toEquiv_apply, ConcreteCategory.hom_ofHom, whiskerRight_app, flip_map_app,
+        prod.functor_obj_map, TypeCat.Fun.toFun_apply, Quiver.Hom.unop_op, whiskerLeft_app]
+      conv =>
+        arg 1; arg 1; arg 1; erw [TypeCat.Fun.mk_apply, NatTrans.comp_app]
+        simp only [whiskerLeft_app,comp_obj, rightOp_obj, op_obj, flip_obj_obj]
+      conv =>
+        arg 2; arg 1; arg 1; erw [TypeCat.Fun.mk_apply, NatTrans.comp_app]
+        simp only [whiskerRight_app, comp_obj, rightOp_obj, op_obj, flip_obj_obj, whiskerLeft_app,
+          NatTrans.op_app, flip_map_app, prod.functor_obj_map, yoneda_obj_map]
+      erw [comp_apply, comp_apply]
+      simp only [ConcreteCategory.hom_ofHom]
+      conv => arg 1; arg 2; erw [TypeCat.Fun.mk_apply, Category.comp_id]
+      conv => arg 2; arg 2; erw [TypeCat.Fun.mk_apply, Category.comp_id]
+      conv => arg 1; erw [TypeCat.ofHom_apply]
+      conv => arg 2; erw [TypeCat.ofHom_apply]
+      erw [Quiver.Hom.unop_op]
+      apply prod.hom_ext
+      · erw [Category.assoc, prod.map_fst, Category.comp_id, prod.map_fst]
+        erw [Category.assoc, prod.map_fst, <- Category.assoc, prod.map_fst, Category.comp_id]
+        rfl
+      ·
+        erw [Category.assoc, prod.map_snd, <- Category.assoc, prod.map_snd, Category.comp_id]
+        erw [Category.assoc, prod.map_snd, Category.comp_id, prod.map_snd]
+        rfl
+  }
 
 end
 
@@ -359,8 +679,7 @@ end
 -- 演習4.4.ii
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- 命題4.4.6 を証明せよ。宣言は命題4.4.6 のセクションの `rightAdjoint₂`、
--- `homEquiv_naturality_rightAdjoint₂_map`、`eq_rightAdjoint₂_map`、`flipObjRightOpAdjunction`
--- である。
+-- `parametrizedAdjunctionOfAdjunctions`、`rightAdjoint₂_adj`、`mutualRightAdjointFlipObj` である。
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- 演習4.4.iii
