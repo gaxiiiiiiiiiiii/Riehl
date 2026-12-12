@@ -50,31 +50,88 @@ variable {J : Type v} [SmallCategory J] {C : Type u₁} [Category.{v} C]
 Δ : C → C^J が右随伴を持つことと同値であり、C が J で添字づけられた図式の余極限をすべて持つことは、
 Δ が左随伴を持つことと同値である。
 
-C が J 型の極限をすべて持つとき、Δ の右随伴は極限関手 `lim` である。この随伴と同値を別の宣言に
-する。余極限についても同じである。`F.IsLeftAdjoint` は F が右随伴を持つこと、`F.IsRightAdjoint` は
-F が左随伴を持つことである。
+`F.IsLeftAdjoint` は F が右随伴を持つこと、`F.IsRightAdjoint` は F が左随伴を持つことである。
 
 statement の項 := 本の記法
   (const J : C ⥤ J ⥤ C)    := Δ : C → C^J
 -/
 
-#check @constLimAdj
-
--- 随伴 Δ ⊣ lim
-noncomputable def constLimAdj' [HasLimitsOfShape J C] : (const J : C ⥤ J ⥤ C) ⊣ lim := sorry
+#check const
 
 #check @Functor.IsLeftAdjoint
 #check @hasLimitsOfShape_iff_isLeftAdjoint_const
 
 -- C が J 型の極限をすべて持つ ⇔ Δ が右随伴を持つ
 theorem hasLimitsOfShape_iff_isLeftAdjoint_const' :
-    HasLimitsOfShape J C ↔ (const J : C ⥤ J ⥤ C).IsLeftAdjoint := sorry
+    HasLimitsOfShape J C ↔ (const J : C ⥤ J ⥤ C).IsLeftAdjoint where
+  mp H := by
+    use lim; constructor
+    refine {
+      unit := {
+        app c :=  limit.lift _ (constCone J c)
+        naturality {c c'} f := by
+          dsimp only [id_obj, comp_obj, lim_obj, Functor.id_map, Functor.comp_map, lim_map]
+          erw [limit.lift_map]
+          apply limit.hom_ext; intro j
+          erw [Category.assoc, limit.lift_π, limit.lift_π]
+          simp only [const_obj_obj, constCone_π, NatTrans.id_app, Category.comp_id,
+            Cone.postcompose_obj_pt, Cone.postcompose_obj_π]
+          erw [NatTrans.comp_app]; simp only [const_obj_obj, NatTrans.id_app, const_map_app]
+          erw [Category.id_comp]
+      }
 
-#check @colimConstAdj
+      counit := {
+        app F := {
+          app j := limit.π F j
+          naturality {j j'} f := by simp
+        }
+        naturality {F F'} σ := by
+          ext j; dsimp only [comp_obj, lim_obj, const_obj_obj, id_obj, Functor.comp_map, lim_map,
+            NatTrans.comp_app, const_map_app, Functor.id_map]
+          rw [limMap_π]
+      }
 
--- 随伴 colim ⊣ Δ
-noncomputable def colimConstAdj' [HasColimitsOfShape J C] :
-    (colim : (J ⥤ C) ⥤ C) ⊣ const J := sorry
+      left_triangle_components c := by
+        ext j
+        simp only [const_obj_obj, lim_obj, comp_obj, id_obj, NatTrans.comp_app, NatTrans.id_app]
+        erw [const_map_app, limit.lift_π]; simp
+      right_triangle_components F := by
+        apply limit.hom_ext; intro j
+        simp only [lim_obj, comp_obj, id_obj, lim_map, Category.id_comp]
+        erw [limit.lift_map, limit.lift_π, Cone.postcompose_obj_π, NatTrans.comp_app];
+        simp only [Cone.postcompose_obj_pt, const_obj_obj, constCone_π, NatTrans.id_app]
+        erw [Category.id_comp]
+    }
+  mpr H := by
+    obtain ⟨lim, ⟨σ⟩⟩ := H.exists_rightAdjoint
+    refine ⟨fun F => ⟨⟨{
+      cone := {
+        pt := lim.obj F
+        π := σ.counit.app F
+      }
+      isLimit := {
+        lift s := σ.homEquiv s.pt F s.π
+        fac s j := by
+          rw [σ.homEquiv_apply]
+          simp only [comp_obj, Category.assoc]
+          have E := congr_app (σ.counit_naturality s.π) j
+          dsimp at E
+          rw [E]; clear E
+          have E := congr_app (σ.left_triangle_components s.pt) j
+          dsimp at E
+          rw [<- Category.assoc, E]
+          simp
+        uniq s m w := by
+          simp only at m w
+          apply (σ.homEquiv s.pt F).symm.injective
+          simp only [Equiv.symm_apply_apply]
+          ext j
+          rw [σ.homEquiv_symm_apply, <- w j]
+          simp
+      }
+    }⟩⟩⟩
+
+
 
 #check @Functor.IsRightAdjoint
 #check @hasColimitsOfShape_iff_isRightAdjoint_const
@@ -82,6 +139,23 @@ noncomputable def colimConstAdj' [HasColimitsOfShape J C] :
 -- C が J 型の余極限をすべて持つ ⇔ Δ が左随伴を持つ
 theorem hasColimitsOfShape_iff_isRightAdjoint_const' :
     HasColimitsOfShape J C ↔ (const J : C ⥤ J ⥤ C).IsRightAdjoint := sorry
+
+/-
+補足。C が J 型の極限をすべて持つとき、Δ の右随伴は極限関手 `lim` である。C が J 型の余極限を
+すべて持つとき、Δ の左随伴は余極限関手 `colim` である。
+-/
+
+#check @constLimAdj
+
+-- 随伴 Δ ⊣ lim
+noncomputable def constLimAdj' [HasLimitsOfShape J C] :
+    (const J : C ⥤ J ⥤ C) ⊣ lim := sorry
+
+#check @colimConstAdj
+
+-- 随伴 colim ⊣ Δ
+noncomputable def colimConstAdj' [HasColimitsOfShape J C] :
+    (colim : (J ⥤ C) ⥤ C) ⊣ const J := sorry
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- 定理4.5.2
@@ -96,10 +170,38 @@ Mathlib の宣言は、すべての形の図式についての保存をまとめ
 
 variable {F : C ⥤ D} {G : D ⥤ C}
 
+#check @Adjunction.functorialityLeftAdjoint
+
+-- K ⋙ G の錐 s ↦ 頂点が F(s の頂点)、脚が s の脚の転置である K の錐
+def transposeCone (σ : F ⊣ G) {K : J ⥤ D} (s : Cone (K ⋙ G)) : Cone K where
+  pt := F.obj s.pt
+  π := (F.mapCone s).π ≫ K.whiskerLeft σ.counit
+
 #check @Adjunction.rightAdjoint_preservesLimits
 
 -- 右随伴は極限を保存する
-theorem rightAdjoint_preservesLimit (σ : F ⊣ G) (K : J ⥤ D) : PreservesLimit K G := sorry
+theorem rightAdjoint_preservesLimit (σ : F ⊣ G) (K : J ⥤ D) : PreservesLimit K G where
+  preserves {c} Hc := ⟨{
+    lift s := σ.homEquiv s.pt c.pt (Hc.lift (transposeCone σ s))
+    fac s j := by
+      erw [σ.homEquiv_apply]
+      simp only [comp_obj, mapCone_pt, mapCone_π_app, Category.assoc]
+      erw [<- G.map_comp, Hc.fac]
+      dsimp only [transposeCone, NatTrans.comp_app, const_obj_obj, comp_obj, mapCone_π_app,
+        whiskerLeft_app]
+      erw [G.map_comp, <- Category.assoc,  σ.unit_naturality]
+      rw [Category.assoc, σ.right_triangle_components, Category.comp_id]
+    uniq s m w := by
+      erw [<- Equiv.symm_apply_eq]
+      apply Hc.uniq (transposeCone σ s)
+      intro j
+      rw [σ.homEquiv_symm_apply]
+      simp only [transposeCone, Category.assoc, NatTrans.comp_app, const_obj_obj, comp_obj,
+        mapCone_π_app, whiskerLeft_app]
+      erw [<- σ.counit_naturality, <- Category.assoc, <- map_comp, w j]
+  }⟩
+
+
 
 #check @Adjunction.leftAdjoint_preservesColimits
 
@@ -119,16 +221,12 @@ J の対象と射が有限個であることを表す。
 #check @PreservesFiniteLimits
 
 -- 左完全
-class LeftExact (F : C ⥤ D) : Prop where
-  preservesFiniteLimits :
-    ∀ (J : Type) [SmallCategory J] [FinCategory J], PreservesLimitsOfShape J F
+abbrev LeftExact (F : C ⥤ D) : Prop := PreservesFiniteLimits F
 
 #check @PreservesFiniteColimits
 
 -- 右完全
-class RightExact (F : C ⥤ D) : Prop where
-  preservesFiniteColimits :
-    ∀ (J : Type) [SmallCategory J] [FinCategory J], PreservesColimitsOfShape J F
+abbrev RightExact (F : C ⥤ D) : Prop := PreservesFiniteColimits F
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- 命題4.5.8
@@ -156,6 +254,7 @@ class RightExact (F : C ⥤ D) : Prop where
 -- 左随伴は右完全
 theorem leftAdjoint_preservesFiniteColimits (σ : F ⊣ G) : PreservesFiniteColimits F := sorry
 
+
 -- 右随伴は左完全
 theorem rightAdjoint_preservesFiniteLimits (σ : F ⊣ G) : PreservesFiniteLimits G := sorry
 
@@ -176,21 +275,82 @@ Mathlib の宣言は、それぞれの同値を向きごとに分けている。
 
 -- (i) G が忠実 ⇔ ε の各成分がエピ射
 theorem faithful_iff_epi_counit_app (σ : F ⊣ G) :
-    G.Faithful ↔ ∀ d, Epi (σ.counit.app d) := sorry
+    G.Faithful ↔ ∀ d, Epi (σ.counit.app d) where
+  mp H d := ⟨by
+    intro d' (g : d ⟶ d') (h : d ⟶ d') E
+    apply G.map_injective
+    apply (σ.homEquiv (G.obj d) d').symm.injective
+    rw [σ.homEquiv_symm_apply, σ.homEquiv_symm_apply]
+    rw [σ.counit_naturality g, σ.counit_naturality h, E]
+  ⟩
+  mpr H := ⟨by
+    intro d d' f g E
+    apply (H d).left_cancellation f g
+    erw [<- σ.counit_naturality, <- σ.counit_naturality, E]
+  ⟩
+
+
 
 #check @Adjunction.counit_isSplitMono_of_R_full
 #check @Adjunction.full_R_of_isSplitMono_counit_app
 
 -- (ii) G が充満 ⇔ ε の各成分が分裂モノ射
 theorem full_iff_isSplitMono_counit_app (σ : F ⊣ G) :
-    G.Full ↔ ∀ d, IsSplitMono (σ.counit.app d) := sorry
+    G.Full ↔ ∀ d, IsSplitMono (σ.counit.app d) where
+  mp H d := ⟨⟨{
+    retraction := G.preimage (σ.unit.app (G.obj d))
+    id := by
+      apply (σ.homEquiv (G.obj d) (F.obj (G.obj d))).injective
+      erw [σ.homEquiv_apply, σ.homEquiv_apply, G.map_id, Category.comp_id]
+      rw [map_comp, <- Category.assoc, σ.right_triangle_components, Category.id_comp]
+      rw [G.map_preimage]
+  }⟩⟩
+  mpr H := ⟨by
+    intro d d' f
+    have ⟨g, Hg⟩ := H d
+    use g ≫ F.map f ≫ σ.counit.app d'
+    apply (σ.homEquiv (G.obj d) d').symm.injective
+    rw [σ.homEquiv_symm_apply, σ.homEquiv_symm_apply]
+    erw [σ.counit_naturality, <- Category.assoc, Hg, Category.id_comp]
+  ⟩
+
+
+#check @Adjunction.instIsIsoAppCounitOfFullOfFaithful
+
+
 
 #check @Adjunction.counit_isIso_of_R_fully_faithful
 #check @Adjunction.fullyFaithfulROfIsIsoCounit
 
 -- (iii) G が充満忠実 ⇔ ε が同型
 theorem full_and_faithful_iff_isIso_counit (σ : F ⊣ G) :
-    G.Full ∧ G.Faithful ↔ IsIso σ.counit := sorry
+    G.Full ∧ G.Faithful ↔ IsIso σ.counit where
+  mp H := by
+    rw [NatTrans.isIso_iff_isIso_app]
+    intro d
+    obtain ⟨H1, H2⟩ := H
+    have epi := σ.counit_epi_of_R_faithful d
+    have mono := σ.counit_isSplitMono_of_R_full d
+    rcases mono with ⟨⟨inv, map_inv⟩⟩
+    use inv, map_inv
+    apply epi.left_cancellation
+    rw [<- Category.assoc, map_inv]
+    simp
+  mpr H := by
+    rcases H with ⟨inv, map_inv, inv_map⟩
+    constructor
+    · rw [full_iff_isSplitMono_counit_app σ]
+      intro d
+      constructor; constructor
+      use inv.app d
+      exact congr_app map_inv d
+    · rw [faithful_iff_epi_counit_app σ]
+      intro d; constructor
+      intro d' f g E
+      have Ed := congr_app inv_map d
+      simp only [id_obj, NatTrans.comp_app, comp_obj, NatTrans.id_app] at Ed
+      rw [<- Category.id_comp f, <- Category.id_comp g]
+      erw [<- Ed, Category.assoc, Category.assoc, E]
 
 end
 
