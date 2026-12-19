@@ -172,9 +172,13 @@ variable {F : C ⥤ D} {G : D ⥤ C}
 
 #check @Adjunction.functorialityLeftAdjoint
 
--- K ⋙ G の錐 s ↦ 頂点が F(s の頂点)、脚が s の脚の転置である K の錐
+
+-- 錐 Δ c ⟶ K ⋙ G を 錐Δ (F c) ⟶ Kに転置する
+-- F ⊣ G の転置 c ⟶ G d ≅ F c ⟶ d の応用
 def transposeCone (σ : F ⊣ G) {K : J ⥤ D} (s : Cone (K ⋙ G)) : Cone K where
   pt := F.obj s.pt
+  -- ((s.π : Δ ⟶ K ⋙ G) · F) ≫ (K · (ε : G ⋙ F ⟶ 𝟙 D))
+  -- Δ (F c) ⟶
   π := (F.mapCone s).π ≫ K.whiskerLeft σ.counit
 
 #check @Adjunction.rightAdjoint_preservesLimits
@@ -371,7 +375,7 @@ i : D → C で表し、反映的であることを i についての条件と�
 `reflectorAdjunction i` は随伴 L ⊣ i である。
 -/
 
-#check @Reflective
+#check Reflective
 #check @reflector
 #check @reflectorAdjunction
 
@@ -391,8 +395,8 @@ D ↪ C が反映的部分圏ならば、
 (ii) D の図式 K : J → D を C の図式と見たものが C で余極限を持つならば、K は D で余極限を持ち、
     それは C での余極限に反映関手 L を適用して得られる。
 
-(i) は、本がこの節で証明せず、系5.6.6 に回しているので、宣言を置かない。Mathlib では、モナド的な
-関手についての `monadicCreatesLimits` から得られる。
+(i) は、本では系5.6.6 で証明される。Mathlib では、モナド的な関手についての `monadicCreatesLimits`
+から得られる。
 
 (ii) は、K ⋙ i の余錐 c から K の頂点 Lc の余錐を作る構成、c が余極限錐ならばその余錐も
 余極限錐であること、D が J 型の余極限をすべて持つことの 3 つに分ける。
@@ -400,6 +404,83 @@ D ↪ C が反映的部分圏ならば、
 statement の項 := 本の記法
   K ⋙ i    := D の図式 K を C の図式と見たもの
 -/
+
+#check @CreatesLimit
+#check @monadicCreatesLimits
+
+-- (i) 包含 i は極限を創出する
+@[instance_reducible]
+noncomputable def createsLimitOfReflective (i : D ⥤ C) [Reflective i] (K : J ⥤ D) :
+    CreatesLimit K i where
+  reflects {c} Hc := ⟨{
+    lift s := i.preimage (Hc.lift ( i.mapCone s))
+    fac s j := by
+      apply i.map_injective
+      rw [i.map_comp, i.map_preimage]
+      exact  Hc.fac (i.mapCone s) j
+    uniq s m w := by
+      apply i.map_injective
+      rw [i.map_preimage]
+      rw [<- Hc.uniq (i.mapCone s)]
+      intro j; simp only [mapCone_pt, comp_obj, mapCone_π_app]
+      rw [<- map_comp, w]
+  }⟩
+  lifts c Hc := {
+    liftedCone := (Cone.postcompose (K.whiskerLeft ((reflectorAdjunction i).counit))).obj
+      ((reflector i).mapCone c)
+    validLift := by
+      apply Cone.ext ?_ ?_
+      · have inv_hom_id : (reflectorAdjunction i).unit.app c.pt ≫
+            Hc.lift (i.mapCone (transposeCone (reflectorAdjunction i) c)) = 𝟙 c.pt := by {
+          apply Hc.hom_ext
+          intro j
+          simp only [id_obj, comp_obj, Category.id_comp]
+          erw [Category.assoc, Hc.fac]
+          dsimp [transposeCone]
+          rw [map_comp, (reflectorAdjunction i).unit_naturality_assoc]
+          rw [Adjunction.right_triangle_components]
+          simp
+        }
+        refine {
+          hom := Hc.lift (i.mapCone (transposeCone (reflectorAdjunction i) c))
+          inv := (reflectorAdjunction i).unit.app c.pt
+          inv_hom_id := inv_hom_id
+          hom_inv_id := by
+            set hom :=  Hc.lift (i.mapCone (transposeCone (reflectorAdjunction i) c))
+            set inv := (reflectorAdjunction i).unit.app c.pt
+            erw [<- i.map_preimage (hom ≫ inv),
+              <- i.map_preimage (𝟙 (i.obj ((reflector i).obj c.pt)))]
+            congr 1
+            apply ((reflectorAdjunction i).homEquiv c.pt ((reflector i).obj c.pt)).injective
+            erw [Adjunction.homEquiv_apply, Adjunction.homEquiv_apply]
+            simp only [comp_obj, preimage_id, CategoryTheory.Functor.map_id, Category.comp_id]
+            erw [i.map_preimage, <- Category.assoc, inv_hom_id, Category.id_comp]
+        }
+      · intro j
+        dsimp only [mapCone_pt, Cone.postcompose_obj_pt, const_obj_obj, comp_obj, mapCone_π_app,
+          Cone.postcompose_obj_π, NatTrans.comp_app, whiskerLeft_app]
+        rw [<- i.map_preimage (i.map ((reflector i).map (c.π.app j) ≫
+          (reflectorAdjunction i).counit.app (K.obj j)))]
+        erw [<- i.map_preimage
+          (Hc.lift (i.mapCone (transposeCone (reflectorAdjunction i) c)) ≫ c.π.app j)]
+        congr 1
+        apply ((reflectorAdjunction i).homEquiv c.pt (K.obj j)).injective
+        erw [Adjunction.homEquiv_apply, Adjunction.homEquiv_apply]
+        rw [map_comp, i.map_preimage]
+        erw [(reflectorAdjunction i).unit_naturality_assoc,
+          (reflectorAdjunction i).right_triangle_components]
+        erw [i.map_preimage, Hc.fac]
+        simp only [comp_obj, Category.comp_id, mapCone_pt, mapCone_π_app]
+        dsimp only [transposeCone, NatTrans.comp_app, const_obj_obj, comp_obj, mapCone_π_app,
+          whiskerLeft_app]
+        erw [map_comp, (reflectorAdjunction i).unit_naturality_assoc,
+          Adjunction.right_triangle_components]
+        simp
+  }
+
+
+
+
 
 -- K ⋙ i の余錐 c から作る、K の頂点 Lc の余錐
 def reflectorCocone (i : D ⥤ C) [Reflective i] {K : J ⥤ D} (c : Cocone (K ⋙ i)) :
