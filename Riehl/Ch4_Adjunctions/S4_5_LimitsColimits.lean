@@ -479,22 +479,54 @@ noncomputable def createsLimitOfReflective (i : D ⥤ C) [Reflective i] (K : J �
   }
 
 
-
-
-
 -- K ⋙ i の余錐 c から作る、K の頂点 Lc の余錐
-def reflectorCocone (i : D ⥤ C) [Reflective i] {K : J ⥤ D} (c : Cocone (K ⋙ i)) :
-    Cocone K := sorry
+noncomputable def reflectorCocone (i : D ⥤ C) [Reflective i] {K : J ⥤ D} (c : Cocone (K ⋙ i)) :
+    Cocone K where
+  pt := (reflector i).obj c.pt
+  ι := K.whiskerLeft (inv (reflectorAdjunction i).counit) ≫  ((reflector i).mapCocone c).ι
+
 
 -- c が余極限錐ならば、c から作った K の余錐も余極限錐
-def isColimitReflectorCocone (i : D ⥤ C) [Reflective i] {K : J ⥤ D} {c : Cocone (K ⋙ i)}
-    (hc : IsColimit c) : IsColimit (reflectorCocone i c) := sorry
+noncomputable def isColimitReflectorCocone (i : D ⥤ C) [Reflective i] {K : J ⥤ D} {c : Cocone (K ⋙ i)}
+    (Hc : IsColimit c) : IsColimit (reflectorCocone i c) where
+  desc s := (reflector i).map (Hc.desc (i.mapCocone s)) ≫ (reflectorAdjunction i).counit.app s.pt
+  fac s j := by
+    simp only [reflectorCocone, NatTrans.comp_app, comp_obj, const_obj_obj, whiskerLeft_app,
+      NatIso.isIso_inv_app, id_obj, mapCocone_ι_app, mapCocone_pt, Category.assoc,
+      IsIso.inv_comp_eq]
+    erw [<- map_comp_assoc, Hc.fac, Adjunction.counit_naturality]
+  uniq s m w := by
+    simp only [reflectorCocone, NatTrans.comp_app, comp_obj, const_obj_obj, whiskerLeft_app,
+      NatIso.isIso_inv_app, id_obj, mapCocone_ι_app] at m w
+    have E :=  Hc.uniq (i.mapCocone s) ((reflectorAdjunction i).unit.app c.pt ≫ i.map m)
+    rw [<- E]<;> clear E;
+    · simp only [mapCocone_pt, comp_obj, map_comp]
+      erw [Category.assoc, Adjunction.counit_naturality]
+      erw [Adjunction.left_triangle_components_assoc]
+    · intro j; simp only [comp_obj, mapCocone_pt, mapCocone_ι_app]
+      rw [<- w j, map_comp, map_comp, <- Category.assoc]
+      congr 1
+      rw [<- (reflectorAdjunction i).unit_naturality]
+      congr 1
+      rw [Functor.map_inv]
+      apply IsIso.eq_inv_of_inv_hom_id
+      rw [Adjunction.right_triangle_components]
+      simp
+
+
+
 
 #check @hasColimitsOfShape_of_reflective
 
 -- C が J 型の余極限をすべて持つならば、D も持つ
 theorem hasColimitsOfShape_of_reflective' (i : D ⥤ C) [Reflective i]
-    [HasColimitsOfShape J C] : HasColimitsOfShape J D := sorry
+    [HasColimitsOfShape J C] : HasColimitsOfShape J D :=
+  ⟨fun K => ⟨_, isColimitReflectorCocone i (colimit.isColimit (K ⋙ i))⟩⟩
+
+
+
+
+
 
 end
 
