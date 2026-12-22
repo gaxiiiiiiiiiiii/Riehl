@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.6 局所デカルト閉圏</title>
+<style>
+  :root {
+    --bg: #fdfcf9;
+    --fg: #1f2328;
+    --muted: #59636e;
+    --accent: #8a4c14;
+    --line: #d8d3c8;
+    --box-bg: #f5f2ea;
+    --code-bg: #f0ede5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1e22;
+      --fg: #e4e1da;
+      --muted: #9aa2ab;
+      --accent: #e0a468;
+      --line: #3a3f46;
+      --box-bg: #24262b;
+      --code-bg: #2a2d33;
+    }
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    line-height: 1.95;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+  h1 { font-size: 1.5rem; font-family: "Hiragino Sans", sans-serif; border-bottom: 2px solid var(--accent); padding-bottom: .4rem; }
+  h2 { font-size: 1.12rem; font-family: "Hiragino Sans", sans-serif; color: var(--accent); margin-top: 2.6rem; }
+  p { margin: .9rem 0; font-size: .97rem; }
+  li { font-size: .97rem; margin: .4rem 0; }
+  .note { color: var(--muted); font-size: .88em; }
+  .thm {
+    background: var(--box-bg);
+    border-left: 3px solid var(--accent);
+    padding: .7rem 1.1rem;
+    margin: 1.2rem 0;
+  }
+  .thm b { font-family: "Hiragino Sans", sans-serif; }
+  .proof-head { font-family: "Hiragino Sans", sans-serif; font-weight: 600; }
+  .qed { float: right; }
+  .fn { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+  .eq { text-align: center; margin: 1rem 0; }
+  figure.cd { margin: 1.4rem auto; text-align: center; }
+  figure.cd svg { max-width: 100%; height: auto; color: var(--fg); overflow: visible; }
+  figure.cd figcaption { font-size: .88rem; color: var(--muted); margin-top: .4rem; }
+  svg.cd text { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-size: 16px; fill: currentColor; }
+  svg.cd text.lbl { font-size: 13.5px; }
+  svg.cd line { stroke: currentColor; stroke-width: 1.1; }
+  svg.cd path:not([fill]) { fill: none; stroke: currentColor; stroke-width: 1.1; }
+  svg.cd .dashed { stroke-dasharray: 5 4; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  th { background: var(--box-bg); font-family: "Hiragino Sans", sans-serif; font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  ol.roman { list-style: lower-roman; }
+  blockquote {
+    margin: 1.2rem 0; padding: .5rem 1.1rem;
+    border-left: 3px solid var(--line); color: var(--muted); font-size: .92rem;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>4.6 局所デカルト閉圏</h1>
+
+<p class="note">Emily Riehl, <i>Category Theory in Context</i> §4.6（pp.165–174）の内容を、個人学習のために日本語で書き直した解説。番号（定義4.6.2 など）は本と揃えてある。翻訳ではなく、同じ内容を自分の言葉で再構成したもの。</p>
+
+<h2>記号表</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>記号</th><th>型・意味</th></tr>
+  <tr><td>C<sup>B</sup></td><td>デカルト閉圏での内部 hom。射 A → C<sup>B</sup> が射 A × B → C に自然に対応する対象</td></tr>
+  <tr><td>Ω, ⊥, ⊤</td><td>真理値の集合 Ω ≔ {⊥, ⊤}。恒等射でない射が ⊥ → ⊤ だけの圏と見る</td></tr>
+  <tr><td>Ω<sup>X</sup></td><td>集合 X 上の述語、すなわち写像 X → Ω の圏。射 p → q は、すべての x ∈ X について p(x) ならば q(x) であるときにただ 1 つある</td></tr>
+  <tr><td>p ∧ q, q ⇒ r</td><td>述語の連言と含意。Ω<sup>X</sup> での積と内部 hom</td></tr>
+  <tr><td>∃<sub>f</sub>, Δ<sub>f</sub>, ∀<sub>f</sub></td><td>写像 f : X → Y の定める関手 Ω<sup>X</sup> → Ω<sup>Y</sup>, Ω<sup>Y</sup> → Ω<sup>X</sup>, Ω<sup>X</sup> → Ω<sup>Y</sup></td></tr>
+  <tr><td>Set<sub>mono</sub></td><td>集合と単射の圏</td></tr>
+  <tr><td>C/X</td><td>スライス圏。対象は X を終域とする C の射 a : A → X。a から b : B → X への射は、b ∘ u = a を満たす C の射 u : A → B</td></tr>
+  <tr><td>A ×<sub>X</sub> B</td><td>射 a : A → X と b : B → X の引き戻し</td></tr>
+  <tr><td>Σ<sub>f</sub>, Δ<sub>f</sub>, Π<sub>f</sub></td><td>C の射 f : X → Y の定める合成関手 C/X → C/Y、引き戻し関手 C/Y → C/X、pushforward 関手 C/X → C/Y</td></tr>
+  <tr><td>b ×<sub>Y</sub> −, [b, −]<sub>Y</sub></td><td>C/Y の対象 b との積を取る関手 C/Y → C/Y と、その右随伴である内部 hom の関手</td></tr>
+  <tr><td>[f, a]<sub>Y</sub> : [X, A]<sub>Y</sub> → Y</td><td>C/Y の対象 f : X → Y から a : A → Y への内部 hom。C/Y の対象だから Y への射であり、その始域を [X, A]<sub>Y</sub> と書く</td></tr>
+  <tr><td>g<sup>♯</sup>, g<sup>♭</sup></td><td>随伴のもとで互いに転置である射</td></tr>
+  <tr><td>(A<sub>x</sub>)<sub>x∈X</sub></td><td>集合 X で添字づけられた集合の族。写像 a : A → X のファイバー A<sub>x</sub> ≔ a<sup>−1</sup>(x) の族として、Set/X の対象と見る</td></tr>
+  <tr><td>∫X</td><td>前層 X : C<sup>op</sup> → Set の要素の圏。対象は c ∈ C と x ∈ Xc の対 (c, x)。(c, x) から (c′, x′) への射は、Xf(x′) = x を満たす C の射 f : c → c′</td></tr>
+  <tr><td>Ψ(x) : C(−, c) ⇒ X</td><td>米田の補題で元 x ∈ Xc に対応する自然変換。射 f : d → c を Xf(x) ∈ Xd に送る</td></tr>
+  <tr><td>Quiver, A, ∂A, δ</td><td>箙の圏、頂点 0, 1 と辺 0 → 1 からなる箙、その 2 つの頂点だけからなる部分箙、包含 δ : ∂A → A</td></tr>
+  <tr><td>β, γ</td><td>可換な四角形 fh = gk の定める Beck–Chevalley 変換 β : Σ<sub>h</sub>Δ<sub>k</sub> ⇒ Δ<sub>f</sub>Σ<sub>g</sub> と γ : Δ<sub>g</sub>Π<sub>f</sub> ⇒ Π<sub>k</sub>Δ<sub>h</sub></td></tr>
+  <tr><td>ε, e</td><td>補題4.6.15 で、随伴 Δ<sub>a</sub> ⊣ Π<sub>a</sub> の余単位の b での成分 ε : Δ<sub>a</sub>Π<sub>a</sub>B → B と、引き戻しの射影 e : Δ<sub>a</sub>Π<sub>a</sub>B → Π<sub>a</sub>B</td></tr>
+  <tr><td>𝟙, 𝟚, 𝟛</td><td>順序数 1, 2, 3 を圏と見たもの。𝟚 は 0 → 1、𝟛 は 0 → 1 → 2</td></tr>
+</table>
+</div>
+
+<h2>節の導入</h2>
+
+<p>定義4.4.10 で、デカルト閉圏を、有限積を持つ圏 C であって積の双関手 − × − : C × C → C が閉であるものと定義した。閉包 (−)<sup>−</sup> : C<sup>op</sup> × C → C は<b>内部 hom</b>（internal hom）を定める。内部 hom とは、対象 C<sup>B</sup> であって、射 A → C<sup>B</sup> が射 A × B → C に、3 つの対象 A, B, C ∈ C について自然に対応するという普遍性を持つものである。</p>
+
+<p>この節は、すべてのスライス圏がデカルト閉である圏を調べる。</p>
+
+<h2>例4.6.1 — 述語の圏</h2>
+
+<div class="thm"><b>例4.6.1.</b> 集合 X を固定して、X 上の述語の圏 Ω<sup>X</sup> を考える。X 上の述語とは、真理値の集合 Ω ≔ {⊥, ⊤} に値を取る写像 X → Ω である。例4.1.9 で述べたとおり、Ω<sup>X</sup> の射は Ω の射から点ごとに定まる。Ω の恒等射でない射は ⊥ → ⊤ だけである。したがって、述語 p から述語 q への射は、すべての x ∈ X について p(x) ならば q(x) であるときにただ 1 つあり、そうでないときにはない。</div>
+
+<p>圏 Ω<sup>X</sup> は有限積を持ち、実際にはすべての積を持つ。終対象は、つねに真である述語 ⊤ である。p と q の積は述語 p ∧ q で、(p ∧ q)(x) = ⊤ であるのは p(x) = ⊤ かつ q(x) = ⊤ のときである。</p>
+
+<p>Ω<sup>X</sup> はデカルト閉でもある。q から r への内部 hom は述語 q ⇒ r で、(q ⇒ r)(x) = ⊥ であるのは q(x) = ⊤ かつ r(x) = ⊥ のときである。連言と含意の間のよく知られた論理的な関係により、射 (p ∧ q) → r が存在することと射 p → (q ⇒ r) が存在することは同値である。これが内部 hom の普遍性である。</p>
+
+<p>Ω<sup>X</sup> のデカルト閉構造は、例4.1.9 の随伴の 3 つ組 ∃<sub>X</sub> ⊣ Δ<sub>X</sub> ⊣ ∀<sub>X</sub> と関係している。この関係を述べるために、まず 3 つ組を一般化する。任意の写像 f : X → Y について、随伴の 3 つ組</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 360 152" width="360" role="img" aria-label="Ω^X と Ω^Y の間の 3 つの関手。上が Ω^X から Ω^Y への ∃_f、中央が Ω^Y から Ω^X への Δ_f、下が Ω^X から Ω^Y への ∀_f。∃_f ⊣ Δ_f ⊣ ∀_f">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="80" text-anchor="middle">Ω<tspan baseline-shift="super" font-size="10">X</tspan></text>
+  <text x="290" y="80" text-anchor="middle">Ω<tspan baseline-shift="super" font-size="10">Y</tspan></text>
+  <path d="M 81.8 60 Q 180.0 12 278.2 60" marker-end="url(#a1)"/>
+  <path d="M 81.8 90 Q 180.0 138 278.2 90" marker-end="url(#a1)"/>
+  <line x1="274.2" y1="75" x2="200.0" y2="75"/>
+  <line x1="160.0" y1="75" x2="85.8" y2="75" marker-end="url(#a1)"/>
+  <text class="lbl" x="180.0" y="80" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text class="lbl" x="180.0" y="24" text-anchor="middle">∃<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text class="lbl" x="180.0" y="58" text-anchor="middle">⊥</text>
+  <text class="lbl" x="180.0" y="102" text-anchor="middle">⊥</text>
+  <text class="lbl" x="180.0" y="146" text-anchor="middle">∀<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+</svg>
+</figure>
+<p>がある。Y 上の述語 q : Y → Ω について、Δ<sub>f</sub>q は合成で定義される X 上の述語 Δ<sub>f</sub>q ≔ qf である。すなわち Δ<sub>f</sub>q(x) ≔ q(f(x)) である。X 上の述語 p : X → Ω について、∃<sub>f</sub>p と ∀<sub>f</sub>p は Y 上の述語である。∃<sub>f</sub>p(y) = ⊤ であるのは、f の y でのファイバーに p(x) = ⊤ を満たす x が存在するときである。∀<sub>f</sub>p(y) = ⊤ であるのは、y でのファイバーのすべての x について p(x) = ⊤ であるときである。Y が 1 点集合のとき、この 3 つ組は例4.1.9 の ∃<sub>X</sub> ⊣ Δ<sub>X</sub> ⊣ ∀<sub>X</sub> である。</p>
+
+<p>Ω<sup>X</sup> のデカルト閉構造は、この 3 つ組を使って書き直せる。X 上の述語 q は、単射 i : Q ↣ X を定める。ここで Q ≔ {x ∈ X ∣ q(x) = ⊤} は q の真理集合である。X 上の述語 p と r について、</p>
+<p class="eq">q ⇒ r = ∀<sub>i</sub>Δ<sub>i</sub>(r),　　p ∧ q = ∃<sub>i</sub>Δ<sub>i</sub>(p)</p>
+<p>が成り立つ。確かめるのは演習4.6.i である。</p>
+
+<h2>定義4.6.2 — 局所デカルト閉圏</h2>
+
+<p>例4.6.1 の構造は別の見方ができる。集合と単射の圏 Set<sub>mono</sub> を考える。各対象 X について、スライス圏 Set<sub>mono</sub>/X は、X を終域とする単射を対象とし、その間の任意の写像を射とする圏で、X 上の述語の圏 Ω<sup>X</sup> と同値である<sup>14</sup>。同値は、単射 Q ↣ X に、その像の上で ⊤ を取る述語を対応させる。</p>
+
+<p class="fn"><sup>14</sup> モノ射は左から簡約できるので、圏 Set<sub>mono</sub>/X は前順序である。単射 i : Q ↣ X から j : R ↣ X への射は ju = i を満たす写像 u で、j が単射だからそのような u は高々 1 つである。</p>
+
+<p>例4.6.1 は、これらのスライス圏がデカルト閉であることと、そのデカルト閉構造が随伴の 3 つ組の族</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 420 152" width="420" role="img" aria-label="Set_mono/X と Set_mono/Y の間の 3 つの関手。上が ∃_f、中央が逆向きの Δ_f、下が ∀_f。∃_f ⊣ Δ_f ⊣ ∀_f">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="85" y="80" text-anchor="middle">Set<tspan baseline-shift="sub" font-size="10">mono</tspan>/X</text>
+  <text x="335" y="80" text-anchor="middle">Set<tspan baseline-shift="sub" font-size="10">mono</tspan>/Y</text>
+  <path d="M 121.7 60 Q 210.0 12 298.3 60" marker-end="url(#a1)"/>
+  <path d="M 121.7 90 Q 210.0 138 298.3 90" marker-end="url(#a1)"/>
+  <line x1="294.3" y1="75" x2="230.0" y2="75"/>
+  <line x1="190.0" y1="75" x2="125.7" y2="75" marker-end="url(#a1)"/>
+  <text class="lbl" x="210.0" y="80" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text class="lbl" x="210.0" y="24" text-anchor="middle">∃<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text class="lbl" x="210.0" y="58" text-anchor="middle">⊥</text>
+  <text class="lbl" x="210.0" y="102" text-anchor="middle">⊥</text>
+  <text class="lbl" x="210.0" y="146" text-anchor="middle">∀<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+</svg>
+</figure>
+<p>から生じることを示している。この 3 つ組は単射 f : X ↣ Y に付随するが、実際には任意の写像について定義される。任意の対象 X ∈ C の上のスライス圏 C/X がデカルト閉である圏 C を、局所デカルト閉であるという。</p>
+
+<div class="thm"><b>定義4.6.2.</b> <b>局所デカルト閉圏</b>（locally cartesian closed category）とは、圏 C であって、すべての X ∈ C について圏 C/X がデカルト閉であるものをいう。</div>
+
+<h2>補題4.6.3 — スライスと終対象</h2>
+
+<p>局所デカルト閉圏は、スライスを取る操作で閉じている。</p>
+
+<div class="thm"><b>補題4.6.3.</b> C が局所デカルト閉圏ならば、次が成り立つ。
+<ol class="roman">
+  <li>すべての X ∈ C について、スライス圏 C/X は局所デカルト閉である。</li>
+  <li>C が終対象を持つならば、C はデカルト閉である。</li>
+</ol>
+</div>
+
+<p><span class="proof-head">証明.</span> (i) C/X のスライスがデカルト閉であることを示す。対象 a : A → X を取る。圏の同型 (C/X)/a ≅ C/A がある。(C/X)/a の対象は、C/X の対象 b : B → X から a への射、すなわち a ∘ u = b を満たす C の射 u : B → A である。b は u から決まるので、この対象は A を終域とする C の射 u にほかならない。射についても同様である。C のスライス C/A はデカルト閉だから、C/X のスライス (C/X)/a もデカルト閉である。</p>
+
+<p>(ii) C が終対象 ∗ を持つとする。対象 A を、ただ 1 つの射 A → ∗ に送る対応は、圏の同型 C ≅ C/∗ である。C/∗ はデカルト閉だから、C もデカルト閉である。<span class="qed">□</span></p>
+
+<h2>補題4.6.4 — 局所デカルト閉圏の有限極限</h2>
+
+<p>局所デカルト閉圏は、ある種の有限極限を必ず持つ。</p>
+
+<div class="thm"><b>補題4.6.4.</b>
+<ol class="roman">
+  <li>任意の局所デカルト閉圏は引き戻しを持つ。</li>
+  <li>終対象を持つ任意の局所デカルト閉圏は、すべての有限極限を持つ。</li>
+  <li>任意の局所デカルト閉圏のスライスは、有限極限を持つ。</li>
+</ol>
+</div>
+
+<p><span class="proof-head">証明.</span> (i) 局所デカルト閉圏での任意の余スパン a : A → X, b : B → X の引き戻しは、終域 X の上のスライス圏での a と b の積として構成できる。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 190" width="300" role="img" aria-label="頂点 A ×_X B から A と B への射、A から X への射 a、B から X への射 b のなす引き戻しの四角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="150" y="33" text-anchor="middle">A ×<tspan baseline-shift="sub" font-size="10">X</tspan> B</text>
+  <text x="60" y="100" text-anchor="middle">A</text>
+  <text x="240" y="100" text-anchor="middle">B</text>
+  <text x="150" y="167" text-anchor="middle">X</text>
+  <line x1="132.5" y1="41.0" x2="72.4" y2="85.7" marker-end="url(#a1)"/>
+  <line x1="167.5" y1="41.0" x2="227.6" y2="85.7" marker-end="url(#a1)"/>
+  <line x1="72.4" y1="104.3" x2="137.6" y2="152.7" marker-end="url(#a1)"/>
+  <text class="lbl" x="98.4" y="141.8" text-anchor="end">a</text>
+  <line x1="227.6" y1="104.3" x2="162.4" y2="152.7" marker-end="url(#a1)"/>
+  <text class="lbl" x="201.6" y="141.8" text-anchor="start">b</text>
+  <path d="M 142 52 L 150 60 L 158 52"/>
+</svg>
+</figure>
+<p>C/X での a と b の積は、対象 A ×<sub>X</sub> B → X と、a と b への射影である。射影は C の射 A ×<sub>X</sub> B → A と A ×<sub>X</sub> B → B で、a または b と合成すると A ×<sub>X</sub> B → X に等しい。C/X の対象 w : W → X から a と b への射の対は、a ∘ s = b ∘ t を満たす C の射 s : W → A, t : W → B の対と同じものである。したがって、C/X での積の普遍性は、C での引き戻しの普遍性である。</p>
+
+<p>(ii), (iii) 定理3.5.17 により、引き戻しと終対象を持つ圏はすべての有限極限を持つ。これと (i) から (ii) が従う。スライス圏 C/X では、恒等射 1<sub>X</sub> が終対象である。補題4.6.3(i) により C/X は局所デカルト閉だから、(ii) により C/X は有限極限を持つ。<span class="qed">□</span></p>
+
+<h2>例4.6.5 — Set<sub>mono</sub></h2>
+
+<div class="thm"><b>例4.6.5.</b> 局所デカルト閉圏 Set<sub>mono</sub> は、積も終対象も持たない。しかし、補題4.6.4 が保証する引き戻しは持つ。</div>
+
+<h2>引き戻し関手と合成関手</h2>
+
+<p>局所デカルト閉圏 C の射 f : X → Y に沿った引き戻しは、スライス圏の間の関手 Δ<sub>f</sub> : C/Y → C/X を定める。Δ<sub>f</sub> は、C/Y の対象 b : B → Y を、b の f に沿った引き戻し Δ<sub>f</sub>b : Δ<sub>f</sub>B → X に送る。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 520 180" width="520" role="img" aria-label="左: C/Y の対象 b : B → Y。右: b の f : X → Y に沿った引き戻しの四角形。上辺 Δ_f B → B、左辺 Δ_f b : Δ_f B → X、右辺 b、下辺 f">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="45" text-anchor="middle">B</text>
+  <text x="70" y="145" text-anchor="middle">Y</text>
+  <line x1="70.0" y1="53.0" x2="70.0" y2="127.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="59.0" y="94.5" text-anchor="end">b</text>
+  <text x="165" y="95" text-anchor="middle">↦</text>
+  <text x="270" y="45" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>B</text>
+  <text x="440" y="45" text-anchor="middle">B</text>
+  <text x="270" y="145" text-anchor="middle">X</text>
+  <text x="440" y="145" text-anchor="middle">Y</text>
+  <line x1="290.5" y1="40.0" x2="427.6" y2="40.0" marker-end="url(#a1)"/>
+  <line x1="270.0" y1="53.0" x2="270.0" y2="127.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="259.0" y="94.5" text-anchor="end">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>b</text>
+  <line x1="440.0" y1="53.0" x2="440.0" y2="127.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="451.0" y="94.5" text-anchor="start">b</text>
+  <line x1="282.4" y1="140.0" x2="427.6" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="355.0" y="155.5" text-anchor="middle">f</text>
+  <path d="M 294.0 56.0 L 294.0 64.0 L 286.0 64.0"/>
+</svg>
+</figure>
+<p>f との合成は、関手 Σ<sub>f</sub> : C/X → C/Y を定める。Σ<sub>f</sub> は、C/X の対象 a : A → X を、合成 Σ<sub>f</sub>a ≔ fa : A → Y に送る。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 520 180" width="520" role="img" aria-label="左: C/X の対象 a : A → X。右: a と f : X → Y の合成 Σ_f a : A → Y">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="45" text-anchor="middle">A</text>
+  <text x="70" y="145" text-anchor="middle">X</text>
+  <line x1="70.0" y1="53.0" x2="70.0" y2="127.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="59.0" y="94.5" text-anchor="end">a</text>
+  <text x="165" y="95" text-anchor="middle">↦</text>
+  <text x="270" y="45" text-anchor="middle">A</text>
+  <text x="270" y="145" text-anchor="middle">X</text>
+  <text x="440" y="145" text-anchor="middle">Y</text>
+  <line x1="270.0" y1="53.0" x2="270.0" y2="127.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="259.0" y="94.5" text-anchor="end">a</text>
+  <line x1="282.4" y1="140.0" x2="427.6" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="355.0" y="155.5" text-anchor="middle">f</text>
+  <line x1="282.4" y1="47.3" x2="427.6" y2="132.7" marker-end="url(#a1)"/>
+  <text class="lbl" x="360.6" y="85.0" text-anchor="start">Σ<tspan baseline-shift="sub" font-size="10">f</tspan>a</text>
+</svg>
+</figure>
+<p>引き戻しの普遍性により、Δ<sub>f</sub> は Σ<sub>f</sub> の右随伴である。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 320 110" width="320" role="img" aria-label="C/X と C/Y の間の随伴。上が左随伴 Σ_f : C/X → C/Y、下が右随伴 Δ_f : C/Y → C/X">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="60" text-anchor="middle">C/X</text>
+  <text x="250" y="60" text-anchor="middle">C/Y</text>
+  <line x1="92.0" y1="47.0" x2="228.0" y2="47.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="160.0" y="42.5" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <line x1="228.0" y1="63.0" x2="92.0" y2="63.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="160.0" y="79.5" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text class="lbl" x="160.0" y="59.5" text-anchor="middle">⊥</text>
+</svg>
+</figure>
+<p>転置は次のとおりである。C/Y の射 g<sup>♯</sup> : Σ<sub>f</sub>a → b は、b ∘ g<sup>♯</sup> = f ∘ a を満たす C の射 g<sup>♯</sup> : A → B である。引き戻しの普遍性により、対 (a, g<sup>♯</sup>) は、Δ<sub>f</sub>b ∘ g<sup>♭</sup> = a を満たし、射影 Δ<sub>f</sub>B → B との合成が g<sup>♯</sup> に等しい射 g<sup>♭</sup> : A → Δ<sub>f</sub>B に、ただ 1 通りに対応する。等式 Δ<sub>f</sub>b ∘ g<sup>♭</sup> = a は、g<sup>♭</sup> が C/X の射 a → Δ<sub>f</sub>b であることを述べている。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 440 220" width="440" role="img" aria-label="引き戻しの四角形 Δ_f B → B、Δ_f b、b、f と、対象 A。A から X への射 a、A から B への破線の射 g♯、A から Δ_f B への破線の射 g♭">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="85" text-anchor="middle">A</text>
+  <text x="220" y="85" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>B</text>
+  <text x="380" y="85" text-anchor="middle">B</text>
+  <text x="220" y="190" text-anchor="middle">X</text>
+  <text x="380" y="190" text-anchor="middle">Y</text>
+  <line x1="240.5" y1="80.0" x2="367.6" y2="80.0" marker-end="url(#a1)"/>
+  <line x1="220.0" y1="93.0" x2="220.0" y2="172.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="231.0" y="137.0" text-anchor="start">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>b</text>
+  <line x1="380.0" y1="93.0" x2="380.0" y2="172.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="391.0" y="137.0" text-anchor="start">b</text>
+  <line x1="232.4" y1="185.0" x2="367.6" y2="185.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="300.0" y="200.5" text-anchor="middle">f</text>
+  <line x1="72.4" y1="80.0" x2="199.5" y2="80.0" class="dashed" marker-end="url(#a1)"/>
+  <text class="lbl" x="136.0" y="95.5" text-anchor="middle">g<tspan baseline-shift="super" font-size="10">♭</tspan></text>
+  <line x1="72.4" y1="88.2" x2="207.6" y2="176.8" marker-end="url(#a1)"/>
+  <text class="lbl" x="134.0" y="146.2" text-anchor="end">a</text>
+  <path d="M 72.4 75.2 Q 220.0 18.0 367.6 75.2" class="dashed" marker-end="url(#a1)"/>
+  <text class="lbl" x="220.0" y="40.1" text-anchor="middle">g<tspan baseline-shift="super" font-size="10">♯</tspan></text>
+  <path d="M 246.0 98.0 L 246.0 106.0 L 238.0 106.0"/>
+</svg>
+</figure>
+
+<h2>命題4.6.6 — 随伴の 3 つ組による特徴づけ</h2>
+
+<p>例4.6.1 で見たことを一般にすると、局所デカルト閉圏は、引き戻し関手が右随伴も持つという条件で特徴づけられる。</p>
+
+<div class="thm"><b>命題4.6.6.</b> 圏 C について、次は同値である。
+<ol class="roman">
+  <li>C は局所デカルト閉である。</li>
+  <li>C の任意の射 f : X → Y について、合成関手と引き戻し関手は、随伴の 3 つ組に拡張される。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 360 152" width="360" role="img" aria-label="C/X と C/Y の間の 3 つの関手。上が C/X から C/Y への Σ_f、中央が C/Y から C/X への Δ_f、下が C/X から C/Y への Π_f。Σ_f ⊣ Δ_f ⊣ Π_f">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="80" text-anchor="middle">C/X</text>
+  <text x="290" y="80" text-anchor="middle">C/Y</text>
+  <path d="M 88.0 60 Q 180.0 12 272.0 60" marker-end="url(#a1)"/>
+  <path d="M 88.0 90 Q 180.0 138 272.0 90" marker-end="url(#a1)"/>
+  <line x1="268.0" y1="75" x2="200.0" y2="75"/>
+  <line x1="160.0" y1="75" x2="92.0" y2="75" marker-end="url(#a1)"/>
+  <text class="lbl" x="180.0" y="80" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text class="lbl" x="180.0" y="24" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text class="lbl" x="180.0" y="58" text-anchor="middle">⊥</text>
+  <text class="lbl" x="180.0" y="102" text-anchor="middle">⊥</text>
+  <text class="lbl" x="180.0" y="146" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+</svg>
+</figure>
+  </li>
+</ol>
+</div>
+
+<p><span class="proof-head">証明.</span> (i) を仮定する。射 f : X → Y に沿った引き戻しの右随伴 Π<sub>f</sub> を定義する。Π<sub>f</sub> は、C/X の対象 a : A → X を、C/Y での次の引き戻しで定義される C/Y の対象 Π<sub>f</sub>a : Π<sub>f</sub>A → Y に送る。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 530 280" width="530" role="img" aria-label="C/Y での引き戻しの四角形。上辺 Π_f A → [X, A]_Y、左辺 Π_f a : Π_f A → Y、右辺 [X, a]_Y : [X, A]_Y → [X, X]_Y、下辺 id♭ : Y → [X, X]_Y。4 つの対象から底の Y への射は、Π_f a、[f, fa]_Y、id_Y、[f, f]_Y">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="130" y="40" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">f</tspan>A</text>
+  <text x="400" y="40" text-anchor="middle">[X, A]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <text x="130" y="155" text-anchor="middle">Y</text>
+  <text x="400" y="155" text-anchor="middle">[X, X]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <text x="265" y="255" text-anchor="middle">Y</text>
+  <line x1="150.5" y1="35.0" x2="365.5" y2="35.0" marker-end="url(#a1)"/>
+  <line x1="130.0" y1="48.0" x2="130.0" y2="137.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="119.0" y="97.0" text-anchor="end">Π<tspan baseline-shift="sub" font-size="10">f</tspan>a</text>
+  <line x1="400.0" y1="48.0" x2="400.0" y2="137.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="411.0" y="97.0" text-anchor="start">[X, a]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <line x1="142.4" y1="150.0" x2="365.5" y2="150.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="254.0" y="143.5" text-anchor="middle">id<tspan baseline-shift="super" font-size="10">♭</tspan></text>
+  <line x1="142.4" y1="159.2" x2="252.6" y2="240.8" marker-end="url(#a1)"/>
+  <text class="lbl" x="191.0" y="213.3" text-anchor="end">id<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <line x1="382.4" y1="163.0" x2="277.4" y2="240.8" marker-end="url(#a1)"/>
+  <text class="lbl" x="336.5" y="215.2" text-anchor="start">[f, f]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <line x1="138.2" y1="48.0" x2="256.8" y2="237.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="188.5" y="115.8" text-anchor="start">Π<tspan baseline-shift="sub" font-size="10">f</tspan>a</text>
+  <line x1="391.8" y1="48.0" x2="273.2" y2="237.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="341.5" y="115.8" text-anchor="end">[f, fa]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <path d="M 156.0 53.0 L 156.0 61.0 L 148.0 61.0"/>
+</svg>
+</figure>
+<p>この図式は C/Y の中の図式である。四角形の 4 つの頂点は C/Y の対象で、それぞれから底の Y に向かう射が、その対象である。四角形の辺は C/Y の射である。</p>
+<ul>
+  <li>[f, f]<sub>Y</sub> : [X, X]<sub>Y</sub> → Y は、C/Y での対象 f から f 自身への内部 hom である。</li>
+  <li>左下の頂点 id<sub>Y</sub> は C/Y の終対象である。射 id<sup>♭</sup> : id<sub>Y</sub> → [f, f]<sub>Y</sub> は、f の恒等射の、随伴 f ×<sub>Y</sub> − ⊣ [f, −]<sub>Y</sub> のもとでの転置である。積 f ×<sub>Y</sub> id<sub>Y</sub> は f と同型だから、f の恒等射は射 f ×<sub>Y</sub> id<sub>Y</sub> → f と見られ、その転置が id<sub>Y</sub> → [f, f]<sub>Y</sub> である。</li>
+  <li>可換三角形
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 150" width="300" role="img" aria-label="上辺 a : A → X、左下への射 fa : A → Y、右から下への射 f : X → Y の可換三角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="40" text-anchor="middle">A</text>
+  <text x="240" y="40" text-anchor="middle">X</text>
+  <text x="150" y="130" text-anchor="middle">Y</text>
+  <line x1="72.4" y1="35.0" x2="227.6" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="28.5" text-anchor="middle">a</text>
+  <line x1="72.4" y1="47.4" x2="137.6" y2="112.6" marker-end="url(#a1)"/>
+  <text class="lbl" x="97.2" y="92.3" text-anchor="end">fa</text>
+  <line x1="227.6" y1="47.4" x2="162.4" y2="112.6" marker-end="url(#a1)"/>
+  <text class="lbl" x="202.8" y="92.3" text-anchor="start">f</text>
+</svg>
+</figure>
+  は、C/Y での fa から f への射を定める。図式の右の辺 [f, fa]<sub>Y</sub> → [f, f]<sub>Y</sub> は、この射の、内部 hom の関手 [f, −]<sub>Y</sub> : C/Y → C/Y による像である。</li>
+</ul>
+<p>こうして C/Y の余スパン id<sub>Y</sub> → [f, f]<sub>Y</sub> ← [f, fa]<sub>Y</sub> が得られ、その引き戻しが対象 Π<sub>f</sub>a である。C/Y は補題4.6.4(iii) により引き戻しを持つ。</p>
+
+<p>Π<sub>f</sub> の射への作用は、引き戻しの関手性で定義する。</p>
+
+<p>Δ<sub>f</sub> ⊣ Π<sub>f</sub> を示す。C/Y の対象 b : B → Y を取る。引き戻しの普遍性により、b から Π<sub>f</sub>a への C/Y の射 h は、次の左の可換な図式で与えられる。すなわち、C/Y の射 b → [f, fa]<sub>Y</sub> であって、[f, fa]<sub>Y</sub> → [f, f]<sub>Y</sub> との合成が、合成 b → id<sub>Y</sub> → [f, f]<sub>Y</sub> に等しいものである。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 530 280" width="530" role="img" aria-label="上辺 B → [X, A]_Y、左辺 b : B → Y、右辺 [X, a]_Y、下辺 id♭ : Y → [X, X]_Y の可換な四角形。4 つの対象から底の Y への射は、b、[f, fa]_Y、id_Y、[f, f]_Y">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="130" y="40" text-anchor="middle">B</text>
+  <text x="400" y="40" text-anchor="middle">[X, A]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <text x="130" y="155" text-anchor="middle">Y</text>
+  <text x="400" y="155" text-anchor="middle">[X, X]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <text x="265" y="255" text-anchor="middle">Y</text>
+  <line x1="142.4" y1="35.0" x2="365.5" y2="35.0" marker-end="url(#a1)"/>
+  <line x1="130.0" y1="48.0" x2="130.0" y2="137.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="119.0" y="97.0" text-anchor="end">b</text>
+  <line x1="400.0" y1="48.0" x2="400.0" y2="137.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="411.0" y="97.0" text-anchor="start">[X, a]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <line x1="142.4" y1="150.0" x2="365.5" y2="150.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="254.0" y="143.5" text-anchor="middle">id<tspan baseline-shift="super" font-size="10">♭</tspan></text>
+  <line x1="142.4" y1="159.2" x2="252.6" y2="240.8" marker-end="url(#a1)"/>
+  <text class="lbl" x="191.0" y="213.3" text-anchor="end">id<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <line x1="382.4" y1="163.0" x2="277.4" y2="240.8" marker-end="url(#a1)"/>
+  <text class="lbl" x="336.5" y="215.2" text-anchor="start">[f, f]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <line x1="138.2" y1="48.0" x2="256.8" y2="237.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="188.5" y="115.8" text-anchor="start">b</text>
+  <line x1="391.8" y1="48.0" x2="273.2" y2="237.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="341.5" y="115.8" text-anchor="end">[f, fa]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+</svg>
+</figure>
+<p>この図式を随伴 f ×<sub>Y</sub> − ⊣ [f, −]<sub>Y</sub> で転置すると、次の右の可換な図式になる。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 530 280" width="530" role="img" aria-label="上辺 Δ_f B → A、左辺 Δ_f b : Δ_f B → X、右辺 a : A → X、下辺 X の恒等射の可換な四角形。4 つの対象から底の Y への射は、f ×_Y b、fa、f、f">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="130" y="40" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>B</text>
+  <text x="400" y="40" text-anchor="middle">A</text>
+  <text x="130" y="155" text-anchor="middle">X</text>
+  <text x="400" y="155" text-anchor="middle">X</text>
+  <text x="265" y="255" text-anchor="middle">Y</text>
+  <line x1="150.5" y1="35.0" x2="387.6" y2="35.0" marker-end="url(#a1)"/>
+  <line x1="130.0" y1="48.0" x2="130.0" y2="137.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="119.0" y="97.0" text-anchor="end">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>b</text>
+  <line x1="400.0" y1="48.0" x2="400.0" y2="137.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="411.0" y="97.0" text-anchor="start">a</text>
+  <line x1="142.4" y1="150.0" x2="387.6" y2="150.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="265.0" y="143.5" text-anchor="middle">id</text>
+  <line x1="142.4" y1="159.2" x2="252.6" y2="240.8" marker-end="url(#a1)"/>
+  <text class="lbl" x="191.0" y="213.3" text-anchor="end">f</text>
+  <line x1="387.6" y1="159.2" x2="277.4" y2="240.8" marker-end="url(#a1)"/>
+  <text class="lbl" x="339.0" y="213.3" text-anchor="start">f</text>
+  <line x1="138.2" y1="48.0" x2="256.8" y2="237.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="188.5" y="115.8" text-anchor="start">f ×<tspan baseline-shift="sub" font-size="10">Y</tspan> b</text>
+  <line x1="391.8" y1="48.0" x2="273.2" y2="237.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="341.5" y="115.8" text-anchor="end">fa</text>
+</svg>
+</figure>
+<p>どの射がどの射に移るかを追う。積 f ×<sub>Y</sub> b は、補題4.6.4 の証明のとおり f と b の引き戻しで、その始域は Δ<sub>f</sub>B、f への射影は Δ<sub>f</sub>b : Δ<sub>f</sub>B → X である。</p>
+<ul>
+  <li>上の辺 b → [f, fa]<sub>Y</sub> の転置は、C/Y の射 f ×<sub>Y</sub> b → fa、すなわち Y の上の C の射 Δ<sub>f</sub>B → A である。</li>
+  <li>合成 b → id<sub>Y</sub> → [f, f]<sub>Y</sub> の転置は、射影 f ×<sub>Y</sub> b → f、すなわち Δ<sub>f</sub>b : Δ<sub>f</sub>B → X である。</li>
+  <li>右の辺 [f, fa]<sub>Y</sub> → [f, f]<sub>Y</sub> は、射 a : fa → f の [f, −]<sub>Y</sub> による像だから、転置の自然性により、この辺を後ろに合成することは、転置した側では a : A → X を後ろに合成することに対応する。</li>
+</ul>
+<p>したがって、左の図式の可換性は、右の図式の四角形の可換性、すなわち射 Δ<sub>f</sub>B → A と a の合成が Δ<sub>f</sub>b に等しいことと同値である。右の図式のデータは、C/X での Δ<sub>f</sub>b : Δ<sub>f</sub>B → X から a : A → X への射である。これで、C/Y の射 b → Π<sub>f</sub>a と C/X の射 Δ<sub>f</sub>b → a の間の、随伴 Δ<sub>f</sub> ⊣ Π<sub>f</sub> の転置が得られた。</p>
+
+<p>逆に (ii) を仮定する。すべての X ∈ C についてスライス圏 C/X がデカルト閉であることを示す。それには、C/X の各対象 a : A → X について、C/X で a との積を取る関手が右随伴を持つことを示せばよい。補題4.6.4 の証明のとおり、b : B → X と a の積は、引き戻し A ×<sub>X</sub> B から X への射である。これは、b を a に沿って引き戻して Δ<sub>a</sub>b : A ×<sub>X</sub> B → A を作り、a を合成したものである。したがって、a との積を取る関手は合成 Σ<sub>a</sub>Δ<sub>a</sub> である。Σ<sub>a</sub> ⊣ Δ<sub>a</sub> と Δ<sub>a</sub> ⊣ Π<sub>a</sub> から、命題4.3.3 により、Σ<sub>a</sub>Δ<sub>a</sub> は合成 Π<sub>a</sub>Δ<sub>a</sub> の左随伴である。<span class="qed">□</span></p>
+
+<h2>例4.6.7 — 集合の圏</h2>
+
+<div class="thm"><b>例4.6.7.</b> 集合の圏は局所デカルト閉である。</div>
+
+<p>集合 X について、圏 Set/X の対象は、X で添字づけられた集合の族 (A<sub>x</sub>)<sub>x∈X</sub> である。注意1.2.10 で導入したとおり、写像 a : A → X は、ファイバー A<sub>x</sub> ≔ a<sup>−1</sup>(x) の族を定める。スライスでの (A<sub>x</sub>)<sub>x∈X</sub> から (B<sub>x</sub>)<sub>x∈X</sub> への射は、X で添字づけられた写像の族 (u<sub>x</sub> : A<sub>x</sub> → B<sub>x</sub>)<sub>x∈X</sub> である。したがって、圏の同値</p>
+<p class="eq">Set/X ≃ ∏<sub>X</sub> Set ≃ Set<sup>X</sup></p>
+<p>がある。3 つの圏は、X の上のスライス圏、圏 Set の X で添字づけられた積、集合 X を離散圏と見たものから Set への関手の圏である。3 つともデカルト閉であることは容易に分かる。(A<sub>x</sub>)<sub>x∈X</sub> から (B<sub>x</sub>)<sub>x∈X</sub> への内部 hom は、X で添字づけられた族 (B<sub>x</sub><sup>A<sub>x</sub></sup>)<sub>x∈X</sub> である。したがって Set は局所デカルト閉である。</p>
+
+<p>写像 f : X → Y に付随する随伴の 3 つ組</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 360 152" width="360" role="img" aria-label="Set/X と Set/Y の間の 3 つの関手。上が Σ_f、中央が逆向きの Δ_f、下が Π_f。Σ_f ⊣ Δ_f ⊣ Π_f">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="80" text-anchor="middle">Set/X</text>
+  <text x="290" y="80" text-anchor="middle">Set/Y</text>
+  <path d="M 96.4 60 Q 180.0 12 263.6 60" marker-end="url(#a1)"/>
+  <path d="M 96.4 90 Q 180.0 138 263.6 90" marker-end="url(#a1)"/>
+  <line x1="259.6" y1="75" x2="200.0" y2="75"/>
+  <line x1="160.0" y1="75" x2="100.4" y2="75" marker-end="url(#a1)"/>
+  <text class="lbl" x="180.0" y="80" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text class="lbl" x="180.0" y="24" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text class="lbl" x="180.0" y="58" text-anchor="middle">⊥</text>
+  <text class="lbl" x="180.0" y="102" text-anchor="middle">⊥</text>
+  <text class="lbl" x="180.0" y="146" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+</svg>
+</figure>
+<p>も構成する。この構成から、記号 Σ, Δ, Π の由来が分かる。</p>
+<ul>
+  <li>合成関手 Σ<sub>f</sub> は、X で添字づけられた族 (A<sub>x</sub>)<sub>x∈X</sub> を、Y で添字づけられた族 (∑<sub>x∈f<sup>−1</sup>(y)</sub> A<sub>x</sub>)<sub>y∈Y</sub> に送る。y ∈ Y でのファイバーは、f の y でのファイバーに属する x で添字づけられた集合の和 ∑<sub>x∈f<sup>−1</sup>(y)</sub> A<sub>x</sub> である。</li>
+  <li>制限関手 Δ<sub>f</sub> は、Y で添字づけられた族 (B<sub>y</sub>)<sub>y∈Y</sub> を、X で添字づけられた族 (B<sub>f(x)</sub>)<sub>x∈X</sub> に送る。ファイバーで見ると、この操作は B<sub>y</sub> の y に f(x) を代入して族の添字を付け替える。</li>
+  <li>pushforward 関手 Π<sub>f</sub> は、X で添字づけられた族 (A<sub>x</sub>)<sub>x∈X</sub> を、Y で添字づけられた族 (∏<sub>x∈f<sup>−1</sup>(y)</sub> A<sub>x</sub>)<sub>y∈Y</sub> に送る。y ∈ Y でのファイバーは、f の y でのファイバーに属する x で添字づけられた集合の積 ∏<sub>x∈f<sup>−1</sup>(y)</sub> A<sub>x</sub> である。</li>
+</ul>
+
+<p>1 点集合への写像 ! : X → ∗ の場合を考えると、合成と pushforward の操作が分かりやすい。このとき Σ<sub>x∈X</sub> A<sub>x</sub> と Π<sub>x∈X</sub> A<sub>x</sub> は、添字づけられた族の余積と積で、例2.4.5 で<b>依存和</b>（dependent sum）、<b>依存積</b>（dependent product）と呼んだものである。集合 Σ<sub>x∈X</sub> A<sub>x</sub> の元は<b>依存対</b>（dependent pair）(x<sub>0</sub>, a<sub>0</sub>) で、元 x<sub>0</sub> ∈ X と元 a<sub>0</sub> ∈ A<sub>x<sub>0</sub></sub> からなる。集合 Π<sub>x∈X</sub> A<sub>x</sub> の元は<b>依存関数</b>（dependent function）である。依存関数とは、集合 X の上で定義された関数 s であって、出力 s(x) が、入力 x ∈ X で添字づけられた集合 A<sub>x</sub> に属するものである。</p>
+
+<h2>注意4.6.8 — ∃<sub>f</sub>, ∀<sub>f</sub> と Σ<sub>f</sub>, Π<sub>f</sub></h2>
+
+<div class="thm"><b>注意4.6.8.</b> f : X → Y が単射のとき、例4.6.7 の随伴の 3 つ組 Σ<sub>f</sub> ⊣ Δ<sub>f</sub> ⊣ Π<sub>f</sub> の Set<sub>mono</sub> への制限は、例4.6.1 の随伴の 3 つ組 ∃<sub>f</sub> ⊣ Δ<sub>f</sub> ⊣ ∀<sub>f</sub> と一致する。したがって、∃<sub>f</sub> と ∀<sub>f</sub> は、Σ<sub>f</sub> と Π<sub>f</sub> の別の記法と見られる。</div>
+
+<p>f が単射でないとき、随伴関手 ∃<sub>f</sub> は、Σ<sub>f</sub> の制限を適用してから像への分解を取って定義される。単射 i : A ↣ X は、各ファイバーが空集合か 1 点集合である集合の族 (A<sub>x</sub>)<sub>x∈X</sub> を定める。一方、族 (Σ<sub>x∈f<sup>−1</sup>(y)</sub> A<sub>x</sub>)<sub>y∈Y</sub> のファイバーは、y が f による逆像を複数持つとき、複数の元を持ちうる。随伴 Σ<sub>f</sub> は、存在量化子の構成的な変種と見られる。Σ<sub>f</sub> は、f<sup>−1</sup>(y) の元 x のうちどれが空でないファイバー A<sub>x</sub> を持つかを記録している。</p>
+
+<h2>補題4.6.9 — 前層の圏のスライス</h2>
+
+<p>より一般に、集合に値を取る関手の圏は局所デカルト閉である。証明では、まずこの場合のスライス圏の特徴づけを示す。この特徴づけは、慣習に従って反変関手の場合に述べる。</p>
+
+<p>前層 X : C<sup>op</sup> → Set の<b>要素の圏</b> ∫X は、c ∈ C と x ∈ Xc の対 (c, x) を対象とし、Xf(x′) = x を満たす C の射 f : c → c′ を (c, x) から (c′, x′) への射とする圏である。</p>
+
+<div class="thm"><b>補題4.6.9.</b> 任意の小圏 C と前層 X : C<sup>op</sup> → Set について、X の上のスライス圏と、要素の圏 ∫X で添字づけられた前層の圏の間に、圏の同値がある。
+<p class="eq">Set<sup>C<sup>op</sup></sup>/X ≃ Set<sup>(∫X)<sup>op</sup></sup></p>
+</div>
+
+<p><span class="proof-head">証明.</span> 米田の補題により、元 x ∈ Xc は自然変換 Ψ(x) : C(−, c) ⇒ X に対応する。Ψ(x) は、射 f : d → c を Xf(x) ∈ Xd に送る。補題2.4.7 の構成を使うと、この対応から関手</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 460 130" width="460" role="img" aria-label="関手 Ψ : ∫X → Set^{C^op}/X。対象 (c, x) を、射 Ψ(x) : C(−, c) → X に送る">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="110" y="35" text-anchor="middle">∫X</text>
+  <text x="340" y="35" text-anchor="middle">Set<tspan baseline-shift="super" font-size="10">C<tspan baseline-shift="super" font-size="8">op</tspan></tspan>/X</text>
+  <line x1="127.9" y1="30.0" x2="303.1" y2="30.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="215.5" y="23.5" text-anchor="middle">Ψ</text>
+  <text x="110" y="105" text-anchor="middle">(c, x)</text>
+  <text x="300" y="105" text-anchor="middle">C(−, c)</text>
+  <text x="410" y="105" text-anchor="middle">X</text>
+  <line x1="334.0" y1="100.0" x2="397.6" y2="100.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="365.8" y="93.5" text-anchor="middle">Ψ(x)</text>
+  <line x1="140" y1="100" x2="258" y2="100" marker-end="url(#a1)"/>
+  <line x1="140" y1="95" x2="140" y2="105"/>
+</svg>
+</figure>
+<p>が定まる。この関手は、∫X の射 f : (c, x) → (c′, x′) を、f を後ろに合成する自然変換 C(−, c) ⇒ C(−, c′) に送る。Xf(x′) = x だから、この自然変換と Ψ(x′) の合成は Ψ(x) に等しく、スライス圏の射になっている。</p>
+
+<p>この関手は、Set<sup>(∫X)<sup>op</sup></sup> と Set<sup>C<sup>op</sup></sup>/X の間の随伴関手の対を定める。一般論は演習6.5.vii にある。ここでは 2 つの関手を直接に記述する。</p>
+
+<p>まず、Set<sup>C<sup>op</sup></sup>/X の hom の双関手を Ψ に沿って制限して、関手</p>
+<p class="eq">(∫X)<sup>op</sup> × Set<sup>C<sup>op</sup></sup>/X → (Set<sup>C<sup>op</sup></sup>/X)<sup>op</sup> × Set<sup>C<sup>op</sup></sup>/X → Set</p>
+<p>を定義する。1 つめの関手は Ψ と恒等関手の積、2 つめは Hom である。この関手を転置して、関手 R : Set<sup>C<sup>op</sup></sup>/X → Set<sup>(∫X)<sup>op</sup></sup> を得る。すなわち、スライス圏の対象 a : A → X について、Ra は、(c, x) を、スライス圏での Ψ(x) から a への射の集合に送る前層である。</p>
+
+<p>左随伴 L は、∫X の上の前層 F を、C の上の前層 LF に送る。LF の c ∈ C での値は</p>
+<p class="eq">(LF)c ≔ ∐<sub>x∈Xc</sub> F(c, x)</p>
+<p>である。添字の集合 Xc への射影が、Set<sup>C<sup>op</sup></sup> の射 π : LF → X を定める。</p>
+
+<p>これらの随伴関手が互いに同値の逆であることを示す。そのために、対象 a : A → X での R の定義を書き下す。c ∈ C と x ∈ Xc で添字づけられた集合 (Ra)(c, x) の元は、Set<sup>C<sup>op</sup></sup> での次の左の可換な図式に対応する。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 560 170" width="560" role="img" aria-label="左: C(−, c) から A への破線の射、Ψ(x) : C(−, c) → X、a : A → X の可換三角形。右: Ra(c, x) → Ac、Ra(c, x) → ∗、a_c : Ac → Xc、x : ∗ → Xc の引き戻しの四角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="50" y="40" text-anchor="middle">C(−, c)</text>
+  <text x="230" y="40" text-anchor="middle">A</text>
+  <text x="140" y="140" text-anchor="middle">X</text>
+  <line x1="84.0" y1="35.0" x2="217.6" y2="35.0" class="dashed" marker-end="url(#a1)"/>
+  <line x1="61.7" y1="48.0" x2="128.3" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="86.8" y="96.9" text-anchor="end">Ψ(x)</text>
+  <line x1="218.3" y1="48.0" x2="151.7" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="193.2" y="96.9" text-anchor="start">a</text>
+  <text x="370" y="40" text-anchor="middle">Ra(c, x)</text>
+  <text x="510" y="40" text-anchor="middle">Ac</text>
+  <text x="370" y="140" text-anchor="middle">∗</text>
+  <text x="510" y="140" text-anchor="middle">Xc</text>
+  <line x1="408.2" y1="35.0" x2="493.4" y2="35.0" marker-end="url(#a1)"/>
+  <line x1="370.0" y1="48.0" x2="370.0" y2="122.0" marker-end="url(#a1)"/>
+  <line x1="510.0" y1="48.0" x2="510.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="521.0" y="89.5" text-anchor="start">a<tspan baseline-shift="sub" font-size="10">c</tspan></text>
+  <line x1="381.2" y1="135.0" x2="493.4" y2="135.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="437.3" y="150.5" text-anchor="middle">x</text>
+  <path d="M 396.0 53.0 L 396.0 61.0 L 388.0 61.0"/>
+</svg>
+</figure>
+<p>米田の補題により、自然変換 C(−, c) ⇒ A は Ac の元に対応し、a との合成が Ψ(x) に等しいという条件は、その元が a<sub>c</sub> : Ac → Xc で x に移るという条件になる。したがって、左の図式は、Ac の x ∈ Xc でのファイバー (Ac)<sub>x</sub> の元に対応する。右の引き戻しの四角形がこれを表している。</p>
+
+<p>したがって LRa(c) ≔ ∐<sub>x∈Xc</sub> Ra(c, x) は、写像 a<sub>c</sub> : Ac → Xc のファイバーを、終域 Xc の元 x にわたって足し合わせたものである。これは Ac で、Xc への射影は a<sub>c</sub> である。こうして a : A → X の c での成分が復元される。</p>
+
+<p>同様に、∫X の上の前層 F について、自然同型 F ≅ RLF が得られる。RLF(c, x) は、上で見たとおり、射影 π : ∐<sub>x∈Xc</sub> F(c, x) → Xc の x でのファイバーで、それは F(c, x) である。<span class="qed">□</span></p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 360 170" width="360" role="img" aria-label="F(c, x) → ∐_{x∈Xc} F(c, x)、F(c, x) → ∗、π : ∐_{x∈Xc} F(c, x) → Xc、x : ∗ → Xc の引き戻しの四角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="40" text-anchor="middle">F(c, x)</text>
+  <text x="260" y="40" text-anchor="middle">∐<tspan baseline-shift="sub" font-size="10">x∈Xc</tspan> F(c, x)</text>
+  <text x="70" y="140" text-anchor="middle">∗</text>
+  <text x="260" y="140" text-anchor="middle">Xc</text>
+  <line x1="104.0" y1="35.0" x2="207.0" y2="35.0" marker-end="url(#a1)"/>
+  <line x1="70.0" y1="48.0" x2="70.0" y2="122.0" marker-end="url(#a1)"/>
+  <line x1="260.0" y1="48.0" x2="260.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="271.0" y="89.5" text-anchor="start">π</text>
+  <line x1="81.2" y1="135.0" x2="243.4" y2="135.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="162.3" y="150.5" text-anchor="middle">x</text>
+  <path d="M 96.0 53.0 L 96.0 61.0 L 88.0 61.0"/>
+</svg>
+</figure>
+
+<h2>例4.6.10 — 前層の圏</h2>
+
+<p>補題4.6.9 から次が従う。</p>
+
+<div class="thm"><b>例4.6.10.</b> 任意の小圏 C について、圏 Set<sup>C<sup>op</sup></sup> は局所デカルト閉である。</div>
+
+<p>スライス圏は、補題4.6.9 により小圏 ∫X の上の前層の圏と同値で、後者は補題4.4.11 によりデカルト閉である。補題4.4.11 は、任意の小圏からの Set に値を取る関手の圏がデカルト閉であることを述べていた。</p>
+
+<p>とくに、Set<sup>C<sup>op</sup></sup> は終対象を持つので、補題4.6.3 により Set<sup>C<sup>op</sup></sup> はデカルト閉でもある。実際には Set<sup>C<sup>op</sup></sup> はすべての極限と余極限を持ち、それらは Set で点ごとに定義される。双対性により、共変関手の圏 Set<sup>C</sup> についても同じ性質が成り立つ。</p>
+
+<h2>例4.6.11 — 箙の圏</h2>
+
+<div class="thm"><b>例4.6.11.</b> 演習3.6.iv で述べたとおり、箙の圏は前層の圏として記述できる。したがって、例4.6.10 により局所デカルト閉である。</div>
+
+<p>とくに興味のある場合について、合成関手、引き戻し関手、pushforward 関手を計算する。A ∈ Quiver を、2 つの頂点 0, 1 と辺 0 → 1 からなる箙とする。∂A ∈ Quiver を、この 2 つの頂点からなる辺のない部分箙とし、包含を δ : ∂A → A と書く。この射から随伴の 3 つ組が生じる。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 420 152" width="420" role="img" aria-label="Quiver/∂A と Quiver/A の間の 3 つの関手。上が Σ_δ、中央が逆向きの Δ_δ、下が Π_δ。Σ_δ ⊣ Δ_δ ⊣ Π_δ">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="85" y="80" text-anchor="middle">Quiver/∂A</text>
+  <text x="335" y="80" text-anchor="middle">Quiver/A</text>
+  <path d="M 126.4 60 Q 212.1 12 297.8 60" marker-end="url(#a1)"/>
+  <path d="M 126.4 90 Q 212.1 138 297.8 90" marker-end="url(#a1)"/>
+  <line x1="293.8" y1="75" x2="232.1" y2="75"/>
+  <line x1="192.1" y1="75" x2="130.4" y2="75" marker-end="url(#a1)"/>
+  <text class="lbl" x="212.07999999999998" y="80" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">δ</tspan></text>
+  <text class="lbl" x="212.07999999999998" y="24" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="10">δ</tspan></text>
+  <text class="lbl" x="212.07999999999998" y="58" text-anchor="middle">⊥</text>
+  <text class="lbl" x="212.07999999999998" y="102" text-anchor="middle">⊥</text>
+  <text class="lbl" x="212.07999999999998" y="146" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">δ</tspan></text>
+</svg>
+</figure>
+<p>Quiver/A の対象は<b>二部箙</b>（bipartite quiver）である。二部箙は 2 つの頂点の集合からなる。0 でのファイバーと 1 でのファイバーである。辺は、前者の集合から後者の集合に向かうものだけが許される。同様に Quiver/∂A ≃ Set × Set である。辺のない箙 ∂A の上の箙は、2 つの頂点の集合で与えられるからである。</p>
+
+<p>関手 Σ<sub>δ</sub> は、2 つの集合から、辺のない二部箙を作る。関手 Δ<sub>δ</sub> は、二部箙を、その 2 つのファイバーの集合に送る。いちばん右の随伴 Π<sub>δ</sub> は、集合の対 (S, T) をその<b>結</b>（join）に送る。結とは、S のすべての元から T のすべての元に辺が 1 本ずつある二部箙である。</p>
+
+<p>単体的集合の圏での結の演算も、同じようにして定義できる。そこでは、[1] ∈ 𝚫 の表現する単体的集合 Δ<sup>1</sup> への境界の包含 δ : ∂Δ<sup>1</sup> → Δ<sup>1</sup> を使う。</p>
+
+<h2>補題4.6.12 — Beck–Chevalley 変換</h2>
+
+<p>命題4.6.6 により、局所デカルト閉圏は、添字づけられた対象の族に対する演算 Σ, Δ, Π を持つ。ここで添字づけられた対象の族とは、スライス圏の対象のことである。次の補題により、これらの演算は代入のもとで安定である。</p>
+
+<div class="thm"><b>補題4.6.12.</b> 局所デカルト閉圏 C の可換な四角形
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 170" width="300" role="img" aria-label="上辺 k : D → C、左辺 h : D → B、右辺 g : C → A、下辺 f : B → A の可換な四角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="80" y="40" text-anchor="middle">D</text>
+  <text x="220" y="40" text-anchor="middle">C</text>
+  <text x="80" y="140" text-anchor="middle">B</text>
+  <text x="220" y="140" text-anchor="middle">A</text>
+  <line x1="92.4" y1="35.0" x2="207.6" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="28.5" text-anchor="middle">k</text>
+  <line x1="80.0" y1="48.0" x2="80.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="69.0" y="89.5" text-anchor="end">h</text>
+  <line x1="220.0" y1="48.0" x2="220.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="231.0" y="89.5" text-anchor="start">g</text>
+  <line x1="92.4" y1="135.0" x2="207.6" y2="135.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="150.5" text-anchor="middle">f</text>
+</svg>
+</figure>
+は、標準的な自然変換
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 170" width="300" role="img" aria-label="上辺 Δ_k : C/C → C/D、左辺 Σ_h : C/D → C/B、右辺 Σ_g : C/C → C/A、下辺 Δ_f : C/A → C/B の四角形と、その中の自然変換 β : Σ_h Δ_k ⇒ Δ_f Σ_g">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="80" y="40" text-anchor="middle">C/D</text>
+  <text x="220" y="40" text-anchor="middle">C/C</text>
+  <text x="80" y="140" text-anchor="middle">C/B</text>
+  <text x="220" y="140" text-anchor="middle">C/A</text>
+  <line x1="198.0" y1="35.0" x2="102.0" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="28.5" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">k</tspan></text>
+  <line x1="80.0" y1="48.0" x2="80.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="69.0" y="89.5" text-anchor="end">Σ<tspan baseline-shift="sub" font-size="10">h</tspan></text>
+  <line x1="220.0" y1="48.0" x2="220.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="231.0" y="89.5" text-anchor="start">Σ<tspan baseline-shift="sub" font-size="10">g</tspan></text>
+  <line x1="198.0" y1="135.0" x2="102.0" y2="135.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="150.5" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text x="150" y="91" text-anchor="middle">⇘ β</text>
+</svg>
+</figure>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 170" width="300" role="img" aria-label="上辺 Π_k : C/D → C/C、左辺 Δ_h : C/B → C/D、右辺 Δ_g : C/A → C/C、下辺 Π_f : C/B → C/A の四角形と、その中の自然変換 γ : Δ_g Π_f ⇒ Π_k Δ_h">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="80" y="40" text-anchor="middle">C/D</text>
+  <text x="220" y="40" text-anchor="middle">C/C</text>
+  <text x="80" y="140" text-anchor="middle">C/B</text>
+  <text x="220" y="140" text-anchor="middle">C/A</text>
+  <line x1="102.0" y1="35.0" x2="198.0" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="28.5" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">k</tspan></text>
+  <line x1="80.0" y1="122.0" x2="80.0" y2="48.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="69.0" y="89.5" text-anchor="end">Δ<tspan baseline-shift="sub" font-size="10">h</tspan></text>
+  <line x1="220.0" y1="122.0" x2="220.0" y2="48.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="231.0" y="89.5" text-anchor="start">Δ<tspan baseline-shift="sub" font-size="10">g</tspan></text>
+  <line x1="102.0" y1="135.0" x2="198.0" y2="135.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="150.5" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <text x="150" y="91" text-anchor="middle">⇖ γ</text>
+</svg>
+</figure>
+を定める。四角形が引き戻しであるとき、これらの自然変換は可逆である。</div>
+
+<p>補題4.6.12 の自然変換 β : Σ<sub>h</sub>Δ<sub>k</sub> ⇒ Δ<sub>f</sub>Σ<sub>g</sub> と γ : Δ<sub>g</sub>Π<sub>f</sub> ⇒ Π<sub>k</sub>Δ<sub>h</sub> を、<b>Beck–Chevalley 変換</b>（Beck–Chevalley transformation）と呼ぶ。</p>
+
+<p><span class="proof-head">証明.</span> C の任意の可換な四角形 fh = gk は、合成関手の可換な図式を定める。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 170" width="300" role="img" aria-label="上辺 Σ_k : C/D → C/C、左辺 Σ_h : C/D → C/B、右辺 Σ_g : C/C → C/A、下辺 Σ_f : C/B → C/A の可換な四角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="80" y="40" text-anchor="middle">C/D</text>
+  <text x="220" y="40" text-anchor="middle">C/C</text>
+  <text x="80" y="140" text-anchor="middle">C/B</text>
+  <text x="220" y="140" text-anchor="middle">C/A</text>
+  <line x1="102.0" y1="35.0" x2="198.0" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="28.5" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="10">k</tspan></text>
+  <line x1="80.0" y1="48.0" x2="80.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="69.0" y="89.5" text-anchor="end">Σ<tspan baseline-shift="sub" font-size="10">h</tspan></text>
+  <line x1="220.0" y1="48.0" x2="220.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="231.0" y="89.5" text-anchor="start">Σ<tspan baseline-shift="sub" font-size="10">g</tspan></text>
+  <line x1="102.0" y1="135.0" x2="198.0" y2="135.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="150.5" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+</svg>
+</figure>
+<p>Σ<sub>f</sub>Σ<sub>h</sub> と Σ<sub>g</sub>Σ<sub>k</sub> は、どちらも射 fh = gk との合成だから等しい。恒等自然変換を Σ<sub>f</sub>Σ<sub>h</sub> から Σ<sub>g</sub>Σ<sub>k</sub> に向かうものと見ると、命題4.3.8 の構成により、随伴 Σ<sub>k</sub> ⊣ Δ<sub>k</sub> と Σ<sub>f</sub> ⊣ Δ<sub>f</sub> についてのそのメイトとして、標準的な自然変換 β : Σ<sub>h</sub>Δ<sub>k</sub> ⇒ Δ<sub>f</sub>Σ<sub>g</sub> が定まる。β は、Σ<sub>f</sub> ⊣ Δ<sub>f</sub> の単位と Σ<sub>k</sub> ⊣ Δ<sub>k</sub> の余単位を使った合成</p>
+<p class="eq">Σ<sub>h</sub>Δ<sub>k</sub> ⇒ Δ<sub>f</sub>Σ<sub>f</sub>Σ<sub>h</sub>Δ<sub>k</sub> = Δ<sub>f</sub>Σ<sub>g</sub>Σ<sub>k</sub>Δ<sub>k</sub> ⇒ Δ<sub>f</sub>Σ<sub>g</sub></p>
+<p>である。</p>
+
+<p>命題4.3.3 により、Σ<sub>h</sub>Δ<sub>k</sub> は Π<sub>k</sub>Δ<sub>h</sub> の左随伴で、Δ<sub>f</sub>Σ<sub>g</sub> は Δ<sub>g</sub>Π<sub>f</sub> の左随伴である。左随伴の間の自然変換 β の共役として、右随伴の間の自然変換 γ : Δ<sub>g</sub>Π<sub>f</sub> ⇒ Π<sub>k</sub>Δ<sub>h</sub> が定まる。演習4.3.v により、左随伴の間の自然変換が同型であることと、その共役が同型であることは同値である。したがって、四角形が引き戻しのときに β と γ のどちらか一方が自然同型であることを示せば足りる。β の成分を書き下す。</p>
+
+<p>C/C の任意の対象 c : X → C について、次の図式を作る。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 480 320" width="480" role="img" aria-label="可換な四角形 k : D → C、h : D → B、g : C → A、f : B → A の上に、c : X → C を置いた図式。Δ_k X から X と D（Δ_k c）への破線の射、Δ_f X から X と B（Δ_f(gc)）への破線の射、Δ_k X から Δ_f X への点線の射 β_c">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="90" y="35" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">k</tspan>X</text>
+  <text x="400" y="35" text-anchor="middle">X</text>
+  <text x="235" y="115" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>X</text>
+  <text x="90" y="195" text-anchor="middle">D</text>
+  <text x="400" y="195" text-anchor="middle">C</text>
+  <text x="90" y="295" text-anchor="middle">B</text>
+  <text x="400" y="295" text-anchor="middle">A</text>
+  <line x1="110.5" y1="30.0" x2="387.6" y2="30.0" class="dashed" marker-end="url(#a1)"/>
+  <line x1="90.0" y1="43.0" x2="90.0" y2="177.0" class="dashed" marker-end="url(#a1)"/>
+  <text class="lbl" x="79.0" y="114.5" text-anchor="end">Δ<tspan baseline-shift="sub" font-size="10">k</tspan>c</text>
+  <line x1="400.0" y1="43.0" x2="400.0" y2="177.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="411.0" y="114.5" text-anchor="start">c</text>
+  <line x1="102.4" y1="190.0" x2="387.6" y2="190.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="307.7" y="183.5" text-anchor="middle">k</text>
+  <line x1="90.0" y1="203.0" x2="90.0" y2="277.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="79.0" y="244.5" text-anchor="end">h</text>
+  <line x1="400.0" y1="203.0" x2="400.0" y2="277.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="411.0" y="244.5" text-anchor="start">g</text>
+  <line x1="102.4" y1="290.0" x2="387.6" y2="290.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="245.0" y="305.5" text-anchor="middle">f</text>
+  <line x1="255.5" y1="100.1" x2="387.6" y2="36.0" class="dashed" marker-end="url(#a1)"/>
+  <line x1="224.5" y1="123.0" x2="100.5" y2="277.0" class="dashed" marker-end="url(#a1)"/>
+  <text class="lbl" x="143.8" y="245.3" text-anchor="start">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>(gc)</text>
+  <line x1="110.5" y1="41.3" x2="214.5" y2="98.7" stroke-dasharray="1.5 4" marker-end="url(#a1)"/>
+  <text class="lbl" x="167.8" y="64.9" text-anchor="start">β<tspan baseline-shift="sub" font-size="10">c</tspan></text>
+</svg>
+</figure>
+<p>Δ<sub>k</sub>X は c の k に沿った引き戻しで、Δ<sub>k</sub>c : Δ<sub>k</sub>X → D がその射影である。Σ<sub>h</sub>Δ<sub>k</sub>c は合成 h ∘ Δ<sub>k</sub>c : Δ<sub>k</sub>X → B である。Δ<sub>f</sub>X は合成 gc : X → A の f に沿った引き戻しで、Δ<sub>f</sub>(gc) : Δ<sub>f</sub>X → B がその射影である。これが Δ<sub>f</sub>Σ<sub>g</sub>c である。</p>
+
+<p>β の c での成分は、B の上のスライスでの Σ<sub>h</sub>Δ<sub>k</sub>c から Δ<sub>f</sub>Σ<sub>g</sub>c への射 β<sub>c</sub> : Δ<sub>k</sub>X → Δ<sub>f</sub>X である。この射は、Δ<sub>f</sub>X の引き戻しの普遍性により、射影 Δ<sub>k</sub>X → X と射 h ∘ Δ<sub>k</sub>c : Δ<sub>k</sub>X → B の対から定まる。この対は、四角形 fh = gk の可換性により、gc と f について両立している。</p>
+
+<p>四角形 fh = gk が引き戻しであるとする。演習3.1.vi は、可換な長方形の右の四角形が引き戻しのとき、左の四角形が引き戻しであることと長方形全体が引き戻しであることが同値であると述べていた。上の図式で、c の k に沿った引き戻しの四角形を fh = gk の上に重ねた長方形に、これを使う。長方形全体は引き戻しで、Δ<sub>k</sub>X は、射 h ∘ Δ<sub>k</sub>c とともに、gc の f に沿った引き戻しである。したがって β<sub>c</sub> は、gc の f に沿った 2 つの引き戻しの間のただ 1 つの比較射で、同型である。この場合、β は自然同型である。<span class="qed">□</span></p>
+
+<h2>系4.6.13 — 引き戻し関手はデカルト閉構造を保存する</h2>
+
+<div class="thm"><b>系4.6.13.</b> 局所デカルト閉圏 C の任意の射 f : X → Y について、引き戻し関手 Δ<sub>f</sub> : C/Y → C/X は、スライス圏のデカルト閉構造を保存する。</div>
+
+<p><span class="proof-head">証明.</span> C/Y の各対象 b : B → Y について、b との積と b を指数とする内部 hom は、C/Y からそれ自身への随伴関手の対を定める。主張は次のことである。b との積または内部 hom を作ってから f に沿って引き戻した結果は、先に f に沿って引き戻してから、C/X で Δ<sub>f</sub>b : Δ<sub>f</sub>B → X との積または内部 hom を作った結果と、自然に同型である。言い換えると、次の関手の図式が、指定された自然同型を除いて可換である。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 360 220" width="360" role="img" aria-label="上段: C/Y と C/Y の間の随伴 b ×_Y − ⊣ [b, −]_Y。下段: C/X と C/X の間の随伴 Δ_f b ×_X − ⊣ [Δ_f b, −]_X。左右の縦の射はどちらも Δ_f : C/Y → C/X">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="55" text-anchor="middle">C/Y</text>
+  <text x="290" y="55" text-anchor="middle">C/Y</text>
+  <text x="70" y="175" text-anchor="middle">C/X</text>
+  <text x="290" y="175" text-anchor="middle">C/X</text>
+  <line x1="92.0" y1="42.0" x2="268.0" y2="42.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="180.0" y="37.5" text-anchor="middle">b ×<tspan baseline-shift="sub" font-size="10">Y</tspan> −</text>
+  <line x1="268.0" y1="58.0" x2="92.0" y2="58.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="180.0" y="74.5" text-anchor="middle">[b, −]<tspan baseline-shift="sub" font-size="10">Y</tspan></text>
+  <text class="lbl" x="180.0" y="54.5" text-anchor="middle">⊥</text>
+  <line x1="92.0" y1="162.0" x2="268.0" y2="162.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="180.0" y="157.5" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>b ×<tspan baseline-shift="sub" font-size="10">X</tspan> −</text>
+  <line x1="268.0" y1="178.0" x2="92.0" y2="178.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="180.0" y="194.5" text-anchor="middle">[Δ<tspan baseline-shift="sub" font-size="10">f</tspan>b, −]<tspan baseline-shift="sub" font-size="10">X</tspan></text>
+  <text class="lbl" x="180.0" y="174.5" text-anchor="middle">⊥</text>
+  <line x1="70.0" y1="63.0" x2="70.0" y2="157.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="59.0" y="114.5" text-anchor="end">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <line x1="290.0" y1="63.0" x2="290.0" y2="157.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="301.0" y="114.5" text-anchor="start">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+</svg>
+</figure>
+<p>命題4.6.6 の証明で見たとおり、b との積は Σ<sub>b</sub>Δ<sub>b</sub> と分解し、b を指数とする内部 hom は Π<sub>b</sub>Δ<sub>b</sub> と分解する。したがって、主張する可換性は、次の図式が自然同型を除いて可換であることから従う。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 600 220" width="600" role="img" aria-label="上段: C/Y と C/B の間の随伴 Δ_b ⊣ Π_b と、C/B と C/Y の間の随伴 Σ_b ⊣ Δ_b。下段: C/X と C/Δ_f B の間の随伴 Δ_{Δ_f b} ⊣ Π_{Δ_f b} と、C/Δ_f B と C/X の間の随伴 Σ_{Δ_f b} ⊣ Δ_{Δ_f b}。縦の射は左から Δ_f、Δ_{Δ_b f}、Δ_f">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="70" y="55" text-anchor="middle">C/Y</text>
+  <text x="300" y="55" text-anchor="middle">C/B</text>
+  <text x="530" y="55" text-anchor="middle">C/Y</text>
+  <text x="70" y="175" text-anchor="middle">C/X</text>
+  <text x="300" y="175" text-anchor="middle">C/Δ<tspan baseline-shift="sub" font-size="10">f</tspan>B</text>
+  <text x="530" y="175" text-anchor="middle">C/X</text>
+  <line x1="92.0" y1="42.0" x2="278.0" y2="42.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="185.0" y="37.5" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">b</tspan></text>
+  <line x1="278.0" y1="58.0" x2="92.0" y2="58.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="185.0" y="74.5" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">b</tspan></text>
+  <text class="lbl" x="185.0" y="54.5" text-anchor="middle">⊥</text>
+  <line x1="322.0" y1="42.0" x2="508.0" y2="42.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="415.0" y="37.5" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="10">b</tspan></text>
+  <line x1="508.0" y1="58.0" x2="322.0" y2="58.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="415.0" y="74.5" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">b</tspan></text>
+  <text class="lbl" x="415.0" y="54.5" text-anchor="middle">⊥</text>
+  <line x1="92.0" y1="162.0" x2="269.9" y2="162.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="181.0" y="157.5" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">Δ<tspan baseline-shift="sub" font-size="8">f</tspan>b</tspan></text>
+  <line x1="269.9" y1="178.0" x2="92.0" y2="178.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="181.0" y="194.5" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">Δ<tspan baseline-shift="sub" font-size="8">f</tspan>b</tspan></text>
+  <text class="lbl" x="185.0" y="174.5" text-anchor="middle">⊥</text>
+  <line x1="330.1" y1="162.0" x2="508.0" y2="162.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="419.0" y="157.5" text-anchor="middle">Σ<tspan baseline-shift="sub" font-size="10">Δ<tspan baseline-shift="sub" font-size="8">f</tspan>b</tspan></text>
+  <line x1="508.0" y1="178.0" x2="330.1" y2="178.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="419.0" y="194.5" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">Δ<tspan baseline-shift="sub" font-size="8">f</tspan>b</tspan></text>
+  <text class="lbl" x="415.0" y="174.5" text-anchor="middle">⊥</text>
+  <line x1="70.0" y1="63.0" x2="70.0" y2="157.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="59.0" y="114.5" text-anchor="end">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+  <line x1="300.0" y1="63.0" x2="300.0" y2="157.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="311.0" y="114.5" text-anchor="start">Δ<tspan baseline-shift="sub" font-size="10">Δ<tspan baseline-shift="sub" font-size="8">b</tspan>f</tspan></text>
+  <line x1="530.0" y1="63.0" x2="530.0" y2="157.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="541.0" y="114.5" text-anchor="start">Δ<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+</svg>
+</figure>
+<p>ここで Δ<sub>b</sub>f : Δ<sub>f</sub>B → B は、f の b に沿った引き戻しである。Δ<sub>f</sub>b と Δ<sub>b</sub>f は、次の引き戻しの四角形の 2 辺である。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 170" width="300" role="img" aria-label="上辺 Δ_b f : Δ_f B → B、左辺 Δ_f b : Δ_f B → X、右辺 b : B → Y、下辺 f : X → Y の引き戻しの四角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="80" y="40" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>B</text>
+  <text x="220" y="40" text-anchor="middle">B</text>
+  <text x="80" y="140" text-anchor="middle">X</text>
+  <text x="220" y="140" text-anchor="middle">Y</text>
+  <line x1="100.5" y1="35.0" x2="207.6" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="154.0" y="28.5" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">b</tspan>f</text>
+  <line x1="80.0" y1="48.0" x2="80.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="69.0" y="89.5" text-anchor="end">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>b</text>
+  <line x1="220.0" y1="48.0" x2="220.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="231.0" y="89.5" text-anchor="start">b</text>
+  <line x1="92.4" y1="135.0" x2="207.6" y2="135.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="150.5" text-anchor="middle">f</text>
+  <path d="M 106.0 53.0 L 106.0 61.0 L 98.0 61.0"/>
+</svg>
+</figure>
+<p>左の四角形で、Δ<sub>b</sub> の後に Δ<sub>Δ<sub>b</sub>f</sub> を合成した関手と、Δ<sub>f</sub> の後に Δ<sub>Δ<sub>f</sub>b</sub> を合成した関手は、どちらも合成 Δ<sub>f</sub>B → Y に沿った引き戻しで、自然に同型である。右の四角形の左随伴の側は、補題4.6.12 の β による自然同型 Σ<sub>Δ<sub>f</sub>b</sub>Δ<sub>Δ<sub>b</sub>f</sub> ≅ Δ<sub>f</sub>Σ<sub>b</sub> である。左の四角形の右随伴の側は、補題4.6.12 の γ による自然同型 Δ<sub>f</sub>Π<sub>b</sub> ≅ Π<sub>Δ<sub>f</sub>b</sub>Δ<sub>Δ<sub>b</sub>f</sub> である。どちらも、この四角形が引き戻しだから同型である。<span class="qed">□</span></p>
+
+<h2>系4.6.14 — 引き戻し関手は余極限を保存する</h2>
+
+<p>引き戻しを持つ任意の圏で、引き戻し関手はスライス圏での極限を保存する。Δ<sub>f</sub> は Σ<sub>f</sub> の右随伴だからである。局所デカルト閉圏では、定理4.5.2 により、引き戻しは余極限も保存する。Δ<sub>f</sub> は Π<sub>f</sub> の左随伴だからである。</p>
+
+<div class="thm"><b>系4.6.14.</b> 局所デカルト閉圏 C の任意の射 f : X → Y について、引き戻し関手 Δ<sub>f</sub> : C/Y → C/X は余極限を保存する。<span class="qed">□</span></div>
+
+<h2>補題4.6.15 — Π と Σ の交換</h2>
+
+<p>局所デカルト閉圏と、Martin-Löf の依存型理論の形の構成的論理の間には、深い関係がある [See84]。次の結果を証明し、解釈することで、その関係を例示する。</p>
+
+<div class="thm"><b>補題4.6.15.</b> 局所デカルト閉圏 C の合成可能な射の対 b : B → A, a : A → X から作られる、次の図式を考える。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 520 175" width="520" role="img" aria-label="射 b : B → A と a : A → X から作る図式。Π_a b : Π_a B → X の a に沿った引き戻しの四角形 e : Δ_a Π_a B → Π_a B、Δ_a Π_a b : Δ_a Π_a B → A と、余単位の成分 ε : Δ_a Π_a B → B">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="40" text-anchor="middle">B</text>
+  <text x="250" y="40" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">a</tspan>Π<tspan baseline-shift="sub" font-size="10">a</tspan>B</text>
+  <text x="440" y="40" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">a</tspan>B</text>
+  <text x="250" y="145" text-anchor="middle">A</text>
+  <text x="440" y="145" text-anchor="middle">X</text>
+  <line x1="221.5" y1="35.0" x2="72.4" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="147.0" y="28.5" text-anchor="middle">ε</text>
+  <line x1="278.5" y1="35.0" x2="419.5" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="349.0" y="28.5" text-anchor="middle">e</text>
+  <line x1="250.0" y1="48.0" x2="250.0" y2="127.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="239.0" y="92.0" text-anchor="end">Δ<tspan baseline-shift="sub" font-size="10">a</tspan>Π<tspan baseline-shift="sub" font-size="10">a</tspan>b</text>
+  <line x1="440.0" y1="48.0" x2="440.0" y2="127.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="451.0" y="92.0" text-anchor="start">Π<tspan baseline-shift="sub" font-size="10">a</tspan>b</text>
+  <line x1="72.4" y1="41.9" x2="237.6" y2="133.1" marker-end="url(#a1)"/>
+  <text class="lbl" x="149.7" y="101.6" text-anchor="end">b</text>
+  <line x1="262.4" y1="140.0" x2="427.6" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="345.0" y="155.5" text-anchor="middle">a</text>
+  <path d="M 276.0 53.0 L 276.0 61.0 L 268.0 61.0"/>
+</svg>
+</figure>
+右の四角形は Π<sub>a</sub>b : Π<sub>a</sub>B → X の a に沿った引き戻しで、ε は随伴 Δ<sub>a</sub> ⊣ Π<sub>a</sub> の余単位の b での成分である。このとき、C/B から C/X への関手の間の自然同型
+<p class="eq">Π<sub>a</sub>Σ<sub>b</sub> ≅ Σ<sub>Π<sub>a</sub>b</sub>Π<sub>e</sub>Δ<sub>ε</sub></p>
+がある。</div>
+
+<p>余単位の成分は、C/A の射 Δ<sub>a</sub>Π<sub>a</sub>b → b である。すなわち、b ∘ ε = Δ<sub>a</sub>Π<sub>a</sub>b を満たす C の射 ε : Δ<sub>a</sub>Π<sub>a</sub>B → B である。右辺の関手は、ε に沿って引き戻し、e に沿って pushforward を取り、Π<sub>a</sub>b を合成する。</p>
+
+<p><span class="proof-head">証明.</span> 米田の補題により、C/B の対象 c : C → B を取り、対象 Π<sub>a</sub>Σ<sub>b</sub>c と Σ<sub>Π<sub>a</sub>b</sub>Π<sub>e</sub>Δ<sub>ε</sub>c が C/X の上の同じ反変関手を表現することを示せば足りる。</p>
+
+<p>C/X の対象 x : Y → X を取る。随伴 Δ<sub>a</sub> ⊣ Π<sub>a</sub> により、C/X の射 x → Π<sub>a</sub>Σ<sub>b</sub>c は、A の上の射 Δ<sub>a</sub>x → Σ<sub>b</sub>c に転置される。ここで Δ<sub>a</sub>x : Δ<sub>a</sub>Y → A、Σ<sub>b</sub>c = bc : C → A である。この射は C の射 Δ<sub>a</sub>Y → C で、c と合成すると A の上の射 Δ<sub>a</sub>Y → B を与える。そこで、この射を、重複を含む形で、次の左の図式の可換な破線の射の対として表す。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 600 210" width="600" role="img" aria-label="左: Δ_a Y から C と B への破線の射、c : C → B、Δ_a x : Δ_a Y → A、b : B → A。右: Y から Π_a C と Π_a B への破線の射、Π_a c : Π_a C → Π_a B、x : Y → X、Π_a b : Π_a B → X">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="110" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">a</tspan>Y</text>
+  <text x="220" y="30" text-anchor="middle">C</text>
+  <text x="220" y="110" text-anchor="middle">B</text>
+  <text x="140" y="190" text-anchor="middle">A</text>
+  <line x1="80.5" y1="94.8" x2="207.6" y2="31.2" class="dashed" marker-end="url(#a1)"/>
+  <line x1="80.5" y1="105.0" x2="207.6" y2="105.0" class="dashed" marker-end="url(#a1)"/>
+  <line x1="220.0" y1="38.0" x2="220.0" y2="92.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="231.0" y="69.5" text-anchor="start">c</text>
+  <line x1="73.0" y1="118.0" x2="127.6" y2="172.6" marker-end="url(#a1)"/>
+  <text class="lbl" x="92.5" y="157.6" text-anchor="end">Δ<tspan baseline-shift="sub" font-size="10">a</tspan>x</text>
+  <line x1="207.6" y1="117.4" x2="152.4" y2="172.6" marker-end="url(#a1)"/>
+  <text class="lbl" x="187.8" y="157.3" text-anchor="start">b</text>
+  <text x="370" y="110" text-anchor="middle">Y</text>
+  <text x="530" y="30" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">a</tspan>C</text>
+  <text x="530" y="110" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">a</tspan>B</text>
+  <text x="450" y="190" text-anchor="middle">X</text>
+  <line x1="382.4" y1="98.8" x2="509.5" y2="35.2" class="dashed" marker-end="url(#a1)"/>
+  <line x1="382.4" y1="105.0" x2="509.5" y2="105.0" class="dashed" marker-end="url(#a1)"/>
+  <line x1="530.0" y1="38.0" x2="530.0" y2="92.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="541.0" y="69.5" text-anchor="start">Π<tspan baseline-shift="sub" font-size="10">a</tspan>c</text>
+  <line x1="382.4" y1="117.4" x2="437.6" y2="172.6" marker-end="url(#a1)"/>
+  <text class="lbl" x="402.2" y="157.3" text-anchor="end">x</text>
+  <line x1="517.0" y1="118.0" x2="462.4" y2="172.6" marker-end="url(#a1)"/>
+  <text class="lbl" x="497.5" y="157.6" text-anchor="start">Π<tspan baseline-shift="sub" font-size="10">a</tspan>b</text>
+</svg>
+</figure>
+<p>左の図式の 2 本の破線の射は、どちらも A の上の射である。それぞれを随伴 Δ<sub>a</sub> ⊣ Π<sub>a</sub> で転置し直すと、右の図式の、X の上の射の可換な対になる。Δ<sub>a</sub>x → bc の転置が x → Π<sub>a</sub>(bc)、Δ<sub>a</sub>x → b の転置が x → Π<sub>a</sub>b である。射 Π<sub>a</sub>c : Π<sub>a</sub>C → Π<sub>a</sub>B は、C/A の射 c : bc → b の Π<sub>a</sub> による像である。</p>
+
+<p>射 Π<sub>a</sub>c は、Π<sub>a</sub>B を終域とするから、C/Π<sub>a</sub>B の対象である。演習4.6.viii により、C/Π<sub>a</sub>B の対象として Π<sub>a</sub>(c) ≅ Π<sub>e</sub>Δ<sub>ε</sub>c である。したがって、右の図式の射の対は、X の上の射 Y → Π<sub>a</sub>B と、その Π<sub>e</sub>Δ<sub>ε</sub>c に沿った持ち上げからなる。これは、C/X の射 x → Σ<sub>Π<sub>a</sub>b</sub>Π<sub>e</sub>Δ<sub>ε</sub>c と同じものである。<span class="qed">□</span></p>
+
+<h2>補題4.6.15 の解釈 — 型理論的選択公理</h2>
+
+<p>補題4.6.15 を解釈するために、次の形の図式に特殊化する。C は終対象 1 を持つとし、a をただ 1 つの射 ! : A → 1、b を射影 π : A × B → A とする。</p>
+<figure class="cd">
+<svg class="cd" viewBox="0 0 520 175" width="520" role="img" aria-label="終対象 1 への射 ! : A → 1 と射影 π : A × B → A から作る図式。! : B^A → 1 の ! : A → 1 に沿った引き戻しの四角形 A × B^A → B^A、A × B^A → A と、ev : A × B^A → A × B">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="40" text-anchor="middle">A × B</text>
+  <text x="250" y="40" text-anchor="middle">A × B<tspan baseline-shift="super" font-size="10">A</tspan></text>
+  <text x="440" y="40" text-anchor="middle">B<tspan baseline-shift="super" font-size="10">A</tspan></text>
+  <text x="250" y="145" text-anchor="middle">A</text>
+  <text x="440" y="145" text-anchor="middle">1</text>
+  <line x1="218.5" y1="35.0" x2="88.1" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="153.3" y="28.5" text-anchor="middle">ev</text>
+  <line x1="281.5" y1="35.0" x2="424.2" y2="35.0" marker-end="url(#a1)"/>
+  <line x1="250.0" y1="48.0" x2="250.0" y2="127.0" marker-end="url(#a1)"/>
+  <line x1="440.0" y1="48.0" x2="440.0" y2="127.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="451.0" y="92.0" text-anchor="start">!</text>
+  <line x1="83.5" y1="48.0" x2="237.6" y2="133.1" marker-end="url(#a1)"/>
+  <text class="lbl" x="155.2" y="104.7" text-anchor="end">π</text>
+  <line x1="262.4" y1="140.0" x2="428.8" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="345.6" y="155.5" text-anchor="middle">!</text>
+  <path d="M 276.0 53.0 L 276.0 61.0 L 268.0 61.0"/>
+</svg>
+</figure>
+<p>評価射 ev は、随伴 Δ<sub>A</sub> ⊣ Π<sub>A</sub> の余単位 ε の、射影 π : A × B → A での成分である。ここで Δ<sub>A</sub> と Π<sub>A</sub> は、射 ! : A → 1 に沿った引き戻しと pushforward である。例4.6.7 の記法を拡張して、C/(A × B) の対象を (C<sub>a,b</sub>)<sub>a∈A,b∈B</sub> と書く。補題4.6.15 は自然同型</p>
+<p class="eq">Π<sub>a∈A</sub>Σ<sub>b∈B</sub> C<sub>a,b</sub> ≅ Σ<sub>f∈B<sup>A</sup></sub>Π<sub>a∈A</sub> C<sub>a,f(a)</sub></p>
+<p>を定める。この同型は、誤解を招く呼び方であるが、ふつう<b>型理論的選択公理</b>（type theoretic axiom of choice）と呼ばれる<sup>15</sup>。</p>
+
+<p class="fn"><sup>15</sup> 第一に、これは公理ではなく定理である。第二に、これは、積の普遍性を依存和と依存関数に一般化したものと理解するほうが正確である。</p>
+
+<p>例4.1.9 からの類推により、局所デカルト閉圏での随伴 Σ と Π は、存在量化子と全称量化子の構成的な類似物と解釈される。したがって、Π<sub>a∈A</sub>Σ<sub>b∈B</sub> C<sub>a,b</sub> から Σ<sub>f∈B<sup>A</sup></sub>Π<sub>a∈A</sub> C<sub>a,f(a)</sub> への射は、次のことを主張している。すべての a ∈ A について、C<sub>a,b</sub> が元を持つような b ∈ B が存在するならば、A から B への関数 f であって、すべての a ∈ A について C<sub>a,f(a)</sub> が元を持つものが存在する。この関数 f を<b>スコーレム関数</b>（Skolem function）と呼ぶ。</p>
+
+<h2>節末問題</h2>
+
+<ul>
+  <li><b>4.6.i</b> — 例4.6.1 の主張を確かめよ。すなわち、述語の圏のデカルト閉構造を、量化子の随伴の 3 つ組を使って記述せよ。</li>
+  <li><b>4.6.ii</b> — 任意の写像 f : X → Y に付随する、互いに同値な関手
+  <p class="eq">Δ<sub>f</sub> : Ω<sup>Y</sup> → Ω<sup>X</sup>,　　Δ<sub>f</sub> : Set<sub>mono</sub>/Y → Set<sub>mono</sub>/X</p>
+  を考えることで、引き戻し関手が代入の操作と見られるという直観を調べよ。</li>
+  <li><b>4.6.iii</b> — 局所デカルト閉圏の合成可能な射の対 f, g について、Σ<sub>gf</sub> = Σ<sub>g</sub>Σ<sub>f</sub>, Δ<sub>gf</sub> ≅ Δ<sub>f</sub>Δ<sub>g</sub>, Π<sub>gf</sub> ≅ Π<sub>g</sub>Π<sub>f</sub> を示せ。</li>
+  <li><b>4.6.iv</b> — C の任意の同型 f : X ≅ Y について、関手 Σ<sub>f</sub> ⊣ Δ<sub>f</sub> が随伴同値を定めることを示せ。これから、亜群が局所デカルト閉であることを導け。</li>
+  <li><b>4.6.v</b> — ℕ<sub>&lt;</sub> ≔ {(m, n) ∈ ℕ × ℕ ∣ m &lt; n} を、自然数の狭義の不等号の関係に付随する集合とし、大きいほうの元への射影を t : ℕ<sub>&lt;</sub> → ℕ と書く。合成関手
+  <p class="eq">Set ≅ Set/∗ → Set/ℕ<sub>&lt;</sub> → Set/ℕ → Set/∗ ≅ Set</p>
+  の、対象と射への作用を計算せよ。3 つの関手は順に、ℕ<sub>&lt;</sub> → ∗ に沿った引き戻し Δ<sub>ℕ<sub>&lt;</sub></sub>、t に沿った pushforward Π<sub>t</sub>、ℕ → ∗ との合成 Σ<sub>ℕ</sub> である。この種の構成を<b>多項式関手</b>（polynomial functor）と呼ぶ理由が、その記述から分かるだろう。</li>
+  <li><b>4.6.vi</b> — 例4.6.11 を、関連する圏である反射的箙の圏 rQuiver で考え直せ。反射的箙では、各頂点に、その頂点からそれ自身への辺が 1 本指定されている。</li>
+  <li><b>4.6.vii</b> — 小圏の圏 Cat が局所デカルト閉でないことを、次のようにして示せ。関手 d<sup>1</sup> : 𝟚 → 𝟛 を、合成可能な射の対 0 → 1 → 2 の合成である射 0 → 2 を選ぶ関手とする。d<sup>1</sup> に沿った引き戻しが余極限を保存せず、系4.6.14 に反することを示せ。具体的には、関手 Δ<sub>d<sup>1</sup></sub> : Cat/𝟛 → Cat/𝟚 が、次の押し出しを保存しないことを示せ。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 170" width="300" role="img" aria-label="上辺 0 : 𝟙 → 𝟚、左辺 1 : 𝟙 → 𝟚、右辺 𝟚 → 𝟛、下辺 𝟚 → 𝟛 の押し出しの四角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="80" y="40" text-anchor="middle">𝟙</text>
+  <text x="220" y="40" text-anchor="middle">𝟚</text>
+  <text x="80" y="140" text-anchor="middle">𝟚</text>
+  <text x="220" y="140" text-anchor="middle">𝟛</text>
+  <line x1="91.2" y1="35.0" x2="208.8" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="28.5" text-anchor="middle">0</text>
+  <line x1="80.0" y1="48.0" x2="80.0" y2="122.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="69.0" y="89.5" text-anchor="end">1</text>
+  <line x1="220.0" y1="48.0" x2="220.0" y2="122.0" marker-end="url(#a1)"/>
+  <line x1="91.2" y1="135.0" x2="208.8" y2="135.0" marker-end="url(#a1)"/>
+  <path d="M 194.0 117.0 L 194.0 109.0 L 202.0 109.0"/>
+</svg>
+</figure>
+  </li>
+  <li><b>4.6.viii</b> — pushforward 関手 Π<sub>f</sub> : C/X → C/Y の、X の上のスライス圏の射
+<figure class="cd">
+<svg class="cd" viewBox="0 0 300 150" width="300" role="img" aria-label="上辺 u : A → B、左下への射 a : A → X、右から下への射 b : B → X の可換三角形">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="40" text-anchor="middle">A</text>
+  <text x="240" y="40" text-anchor="middle">B</text>
+  <text x="150" y="130" text-anchor="middle">X</text>
+  <line x1="72.4" y1="35.0" x2="227.6" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="150.0" y="28.5" text-anchor="middle">u</text>
+  <line x1="72.4" y1="47.4" x2="137.6" y2="112.6" marker-end="url(#a1)"/>
+  <text class="lbl" x="97.2" y="92.3" text-anchor="end">a</text>
+  <line x1="227.6" y1="47.4" x2="162.4" y2="112.6" marker-end="url(#a1)"/>
+  <text class="lbl" x="202.8" y="92.3" text-anchor="start">b</text>
+</svg>
+</figure>
+  への作用は、対象 Π<sub>f</sub>u ∈ C/Π<sub>f</sub>B を定める。この対象が、次のようにして得られる対象と一致することを示せ。u を B の上のスライス圏の対象と見て、Δ<sub>f</sub> ⊣ Π<sub>f</sub> の余単位の b での成分 ε に沿って引き戻し、次の図式の射 g に沿って pushforward を取る。
+<figure class="cd">
+<svg class="cd" viewBox="0 0 520 175" width="520" role="img" aria-label="射 b : B → X と f : X → Y から作る図式。Π_f b : Π_f B → Y の f に沿った引き戻しの四角形 g : Δ_f Π_f B → Π_f B、Δ_f Π_f B → X と、余単位の成分 ε : Δ_f Π_f B → B">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="60" y="40" text-anchor="middle">B</text>
+  <text x="250" y="40" text-anchor="middle">Δ<tspan baseline-shift="sub" font-size="10">f</tspan>Π<tspan baseline-shift="sub" font-size="10">f</tspan>B</text>
+  <text x="440" y="40" text-anchor="middle">Π<tspan baseline-shift="sub" font-size="10">f</tspan>B</text>
+  <text x="250" y="145" text-anchor="middle">X</text>
+  <text x="440" y="145" text-anchor="middle">Y</text>
+  <line x1="221.5" y1="35.0" x2="72.4" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="147.0" y="28.5" text-anchor="middle">ε</text>
+  <line x1="278.5" y1="35.0" x2="419.5" y2="35.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="349.0" y="28.5" text-anchor="middle">g</text>
+  <line x1="250.0" y1="48.0" x2="250.0" y2="127.0" marker-end="url(#a1)"/>
+  <line x1="440.0" y1="48.0" x2="440.0" y2="127.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="451.0" y="92.0" text-anchor="start">Π<tspan baseline-shift="sub" font-size="10">f</tspan>b</text>
+  <line x1="72.4" y1="41.9" x2="237.6" y2="133.1" marker-end="url(#a1)"/>
+  <text class="lbl" x="149.7" y="101.6" text-anchor="end">b</text>
+  <line x1="262.4" y1="140.0" x2="427.6" y2="140.0" marker-end="url(#a1)"/>
+  <text class="lbl" x="345.0" y="155.5" text-anchor="middle">f</text>
+  <path d="M 276.0 53.0 L 276.0 61.0 L 268.0 61.0"/>
+</svg>
+</figure>
+  </li>
+</ul>
+
+</body>
+</html>

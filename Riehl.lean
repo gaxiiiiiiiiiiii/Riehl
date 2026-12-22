@@ -17,7 +17,9 @@ import Riehl.Ch4_Adjunctions.S4_2_UnitCounit
 import Riehl.Ch4_Adjunctions.S4_3_Calculus
 import Riehl.Ch4_Adjunctions.S4_4_Multivariable
 import Riehl.Ch4_Adjunctions.S4_5_LimitsColimits
+import Riehl.Ch4_Adjunctions.S4_6_LocallyCartesianClosed
 import Riehl.Topics.Embedding
+import Riehl.Topics.IsoEpiMono
 import Riehl.Topics.LimMap
 import Riehl.Topics.LimitAsEqualizer
 import Riehl.Topics.PreorderThinCategory

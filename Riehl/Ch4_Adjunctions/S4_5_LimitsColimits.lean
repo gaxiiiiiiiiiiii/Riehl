@@ -10,6 +10,7 @@ import Mathlib.CategoryTheory.Limits.Preserves.Limits
 import Mathlib.CategoryTheory.Monad.Limits
 import Riehl.Ch3_Limits.S3_8_LimitsColimits
 import Riehl.Ch4_Adjunctions.S4_4_Multivariable
+import Mathlib.CategoryTheory.Adjunction.Whiskering
 
 /-!
 # 4.5 随伴と極限・余極限
@@ -178,7 +179,7 @@ variable {F : C ⥤ D} {G : D ⥤ C}
 def transposeCone (σ : F ⊣ G) {K : J ⥤ D} (s : Cone (K ⋙ G)) : Cone K where
   pt := F.obj s.pt
   -- ((s.π : Δ ⟶ K ⋙ G) · F) ≫ (K · (ε : G ⋙ F ⟶ 𝟙 D))
-  -- Δ (F c) ⟶
+  -- Δ (F c) ⟶ K
   π := (F.mapCone s).π ≫ K.whiskerLeft σ.counit
 
 #check @Adjunction.rightAdjoint_preservesLimits
@@ -266,7 +267,7 @@ theorem rightAdjoint_preservesFiniteLimits (σ : F ⊣ G) : PreservesFiniteLimit
 -- 補題4.5.11
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 /-
-余単位 ε : FG ⇒ 1_D を持つ随伴 F ⊣ G（F : C → D, G : D → C）について、
+余単位 ε : G ⋙ F ⇒ 1_D を持つ随伴 F ⊣ G（F : C → D, G : D → C）について、
 (i) G が忠実であることは、すべての d ∈ D について ε_d がエピ射であることと同値である。
 (ii) G が充満であることは、すべての d ∈ D について ε_d が分裂モノ射であることと同値である。
 (iii) G が充満忠実であることは、ε が同型であることと同値である。
@@ -557,17 +558,22 @@ end
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 /-
 G : D → C が左随伴 F を持ち、D と C が J で添字づけられた極限をすべて持つならば、
-図式 K : J → D を G(limit K) に送る関手 D^J → C と、K を limit (GK) に送る関手 D^J → C は
+図式 K : J → D を G(limit K) に送る関手 D^J → C と、K を limit (K ⋙ G) に送る関手 D^J → C は
 自然同型である。
 
-本は、命題4.5.1、命題4.3.3、命題4.3.7 の随伴がなす四角形から、右随伴が極限を保存することを
-論じさせる。四角形から得られるのは、この自然同型である。
+本は、次の 3 つの随伴がなす四角形から、右随伴が極限を保存することを論じさせる。四角形から
+得られるのは、この自然同型である。
+
+- 命題4.5.1  `constLimAdj : (const J : C ⥤ J ⥤ C) ⊣ lim`
+- 命題4.3.3  `Adjunction.comp : F ⊣ G → F' ⊣ G' → F ⋙ F' ⊣ G' ⋙ G`
+- 命題4.3.7  `Adjunction.whiskerRight :
+    F ⊣ G → (whiskeringRight J C D).obj F ⊣ (whiskeringRight J D C).obj G`
 
 statement の項 := 本の記法
   lim ⋙ G                              := K ↦ G(limit K)
-  (whiskeringRight J D C).obj G ⋙ lim  := K ↦ limit (GK)
+  (whiskeringRight J D C).obj G ⋙ lim  := K ↦ limit (K ⋙ G)
 -/
-
+#check whiskeringRight
 section
 
 variable {J : Type v} [SmallCategory J] {C : Type u₁} [Category.{v} C]
@@ -575,11 +581,37 @@ variable {J : Type v} [SmallCategory J] {C : Type u₁} [Category.{v} C]
 
 variable {F : C ⥤ D} {G : D ⥤ C}
 
-#check @preservesLimitNatIso
+noncomputable def limCompRightAdjointIso (σ : F ⊣ G) [HasLimitsOfShape J C] [HasLimitsOfShape J D]:
+    PreservesLimitsOfShape J G := by
+  let a := σ.comp (constLimAdj (C := D) (J := J))
+  let b := (constLimAdj (C := C) (J := J)).comp (Adjunction.whiskerRight J σ)
+  let τ := conjugateIsoEquiv b a (Functor.compConstIso J F)
+  -- have Hτ (K : J ⥤ D) (j : J) : τ.hom.app K ≫ G.map (limit.π K j) = limit.π (K ⋙ G) j := by
+  --   simp [τ, a, b, conjugateIsoEquiv, conjugateEquiv_apply_app]
+  --   simp only [← Functor.map_comp, limMap_π, limMap_π_assoc]
+  --   simp [constLimAdj]
+  refine {
+    preservesLimit {K} := {
+      preserves {c} Hc := ⟨by
+        let e : limit K ≅ c.pt := (limit.isLimit K).conePointUniqueUpToIso Hc
+        let φ : limit (K ⋙ G) ≅ G.obj c.pt := τ.app K ≪≫ G.mapIso e
+        apply IsLimit.ofIsoLimit (limit.isLimit (K ⋙ G))
+        apply Cone.ext φ ?_
+        intro j
+        simp only [φ, e, limit.cone_π, Iso.trans_hom, Iso.app_hom, mapIso_hom, mapCone_π_app,
+          Category.assoc]
+        rw [← G.map_comp, IsLimit.conePointUniqueUpToIso_hom_comp, limit.cone_π]
+        simp only [limit.cone_x, const_obj_obj, comp_obj, lim_obj, conjugateIsoEquiv_apply_hom,
+          conjugateEquiv_apply_app, whiskeringRight_obj_obj, Adjunction.comp_unit_app,
+          Functor.comp_map, lim_map, Adjunction.comp_counit_app, whiskeringRight_obj_map,
+          Category.assoc, τ, b, a]
+        rw [<- map_comp, limMap_π, <- map_comp, limMap_π_assoc, <- map_comp]
+        simp [constLimAdj]
+      ⟩
+    }
+  }
 
--- (K ↦ G(limit K)) ≅ (K ↦ limit (GK))
-noncomputable def limCompRightAdjointIso (σ : F ⊣ G) [HasLimitsOfShape J C]
-    [HasLimitsOfShape J D] : lim ⋙ G ≅ (whiskeringRight J D C).obj G ⋙ lim := sorry
+
 
 end
 
@@ -602,7 +634,7 @@ statement の項 := 本の記法
 section
 
 variable (I J : Type v) [SmallCategory I] [SmallCategory J] (C : Type u₁) [Category.{v} C]
-
+#print limI
 -- (F ↦ limit (i ↦ limit F(i, -))) ≅ (F ↦ limit (j ↦ limit F(-, j)))
 noncomputable def limJCompLimIsoLimICompLimOfConstLimAdj [HasLimitsOfShape I C]
     [HasLimitsOfShape J C] : limJ I J C ⋙ lim ≅ limI I J C ⋙ lim := sorry
@@ -626,22 +658,47 @@ variable {C : Type u₁} [Category.{v} C] {D : Type u₂} [Category.{v} D]
 
 -- f がモノ射 ⇔ 1_x, 1_x, f, f の四角形が引き戻し
 theorem mono_iff_isPullback' {x y : C} (f : x ⟶ y) :
-    Mono f ↔ IsPullback (𝟙 x) (𝟙 x) f f := sorry
+    Mono f ↔ IsPullback (𝟙 x) (𝟙 x) f f where
+  mp H := by
+    apply IsPullback.mk' (by simp) (by simp)
+    intro c g h E
+    use g; simp only [Category.comp_id, true_and]
+    apply H.right_cancellation _ _ E
+  mpr H := by
+    constructor
+    intro c g h E
+    rw [<- H.lift_fst g h E, H.lift_snd g h E]
+
+
 
 variable {F : C ⥤ D} {G : D ⥤ C}
 
 #check @Functor.preservesMonomorphisms_of_adjunction
 
 -- 右随伴はモノ射を保存する
-theorem rightAdjoint_map_mono (σ : F ⊣ G) {x y : D} (f : x ⟶ y) [Mono f] :
-    Mono (G.map f) := sorry
+theorem rightAdjoint_map_mono (σ : F ⊣ G) {x y : D} (f : x ⟶ y) [Hf : Mono f] :
+    Mono (G.map f) where
+  right_cancellation := by
+    intro c g h E
+    apply (σ.homEquiv c x).symm.injective
+    rw [σ.homEquiv_symm_apply, σ.homEquiv_symm_apply]
+    apply Hf.right_cancellation
+    rw [Category.assoc, <- σ.counit_naturality]
+    rw [Category.assoc, <- σ.counit_naturality]
+    rw [<- map_comp_assoc, <- map_comp_assoc, E]
 
 #check @Functor.preservesEpimorphisms_of_adjunction
 
 -- 左随伴はエピ射を保存する
-theorem leftAdjoint_map_epi (σ : F ⊣ G) {x y : C} (f : x ⟶ y) [Epi f] :
-    Epi (F.map f) := sorry
-
+theorem leftAdjoint_map_epi (σ : F ⊣ G) {x y : C} (f : x ⟶ y) [Hf : Epi f] :
+    Epi (F.map f) where
+  left_cancellation := by
+    intro d g h E
+    apply (σ.homEquiv y d).injective
+    rw [σ.homEquiv_apply, σ.homEquiv_apply]
+    apply Hf.left_cancellation
+    rw [<- σ.unit_naturality_assoc, <- σ.unit_naturality_assoc]
+    rw [<- map_comp, E, map_comp]
 end
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -669,11 +726,23 @@ variable {F : A ⥤ B ⥤ C} {G : Aᵒᵖ ⥤ C ⥤ B} {H : Bᵒᵖ ⥤ C ⥤ A}
 
 -- F(a, -) は余極限を保存する
 theorem TwoVariableAdjunction.preservesColimit_obj (σ : TwoVariableAdjunction F G H) (a : A)
-    (K : J ⥤ B) : PreservesColimit K (F.obj a) := sorry
+    (K : J ⥤ B) : PreservesColimit K (F.obj a) where
+  preserves {c} Hc := ⟨by
+    rcases σ with ⟨⟨σ, Hσ⟩, _⟩
+    let H := ((σ a).leftAdjoint_preservesColimits.preservesColimitsOfShape (J := J))
+    exact ((H.preservesColimit (K := K)).preserves Hc).some
+  ⟩
+
 
 -- F(-, b) は余極限を保存する
 theorem TwoVariableAdjunction.preservesColimit_flip_obj (σ : TwoVariableAdjunction F G H) (b : B)
-    (K : J ⥤ A) : PreservesColimit K (F.flip.obj b) := sorry
+    (K : J ⥤ A) : PreservesColimit K (F.flip.obj b) where
+  preserves {c} Hc := ⟨by
+    rcases σ with ⟨_, ⟨σ, Hσ⟩⟩
+    let H := (σ b).leftAdjoint_preservesColimits.preservesColimitsOfShape (J := J)
+    exact ((H.preservesColimit (K := K)).preserves Hc).some
+  ⟩
+
 
 end
 
@@ -688,16 +757,12 @@ end
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 /-
 反映的部分圏 D ↪ C と反映関手 L : C → D、随伴 L ⊣ i の単位 η について、
-(i) すべての c ∈ C について η_{Lc} = Lη_c であり、この射は同型である。
+(i) `(L ⋙ i).whiskerLeft η = whiskerRight η (L ⋙ i)` であり、`whiskerRight η L` は同型である。
 (ii) 対象 c ∈ C が D のある対象と同型であることは、η_c が同型であることと同値である。
 (iii) 対象 c ∈ C が D のある対象と同型であることは、Lf が同型であるような C のすべての射
     f : a → b について、f を前に合成する写像 Hom(b, c) → Hom(a, c) が全単射であることと同値である。
 
-包含 i : D → C を明示すると、(i) の等式は C の射 Lc → LLc の等式 η_{i(Lc)} = i(L(η_c)) である。
-
-statement の項 := 本の記法
-  (reflectorAdjunction i).unit.app c    := η_c
-  ∃ d, Nonempty (i.obj d ≅ c)           := c は包含 D ↪ C の本質的像に属する
+本は包含 i : D → C を省略して、(i) の等式を ηL = Lη と書いている。
 -/
 
 section
@@ -707,28 +772,107 @@ variable {C : Type u₁} [Category.{v} C] {D : Type u₂} [Category.{v} D]
 
 #check @unit_obj_eq_map_unit
 
--- (i) η_{Lc} = Lη_c
-theorem unit_obj_eq_map_unit' (c : C) :
-    (reflectorAdjunction i).unit.app (i.obj ((reflector i).obj c)) =
-      i.map ((reflector i).map ((reflectorAdjunction i).unit.app c)) := sorry
+-- (i) (L ⋙ i) η =  η(L ⋙ i)
+theorem whiskerLeft_unit_eq_whiskerRight_unit :
+    (reflector i ⋙ i).whiskerLeft (reflectorAdjunction i).unit =
+      Functor.whiskerRight (reflectorAdjunction i).unit (reflector i ⋙ i) := by
+  ext c; simp only [comp_obj, id_obj, whiskerLeft_app, whiskerRight_app, Functor.comp_map]
+  let σ := (reflectorAdjunction i).homEquiv (i.obj ((reflector i).obj c)) ((reflector i).obj (i.obj ((reflector i).obj c)))
+  apply σ.symm.injective
+  rw [Adjunction.homEquiv_symm_apply, Adjunction.homEquiv_symm_apply]; clear σ
+  rw [Adjunction.left_triangle_components, Adjunction.counit_naturality]
+  apply Mono.right_cancellation (f := (reflectorAdjunction i).counit.app (((reflector i).obj c)))
+  simp
 
--- (i) η_{Lc} は同型
-theorem isIso_unit_app_obj_reflector (c : C) :
-    IsIso ((reflectorAdjunction i).unit.app (i.obj ((reflector i).obj c))) := sorry
+#check Adjunction.whiskerRight_unit_iso_of_R_fully_faithful
+
+
+-- (i) η L は同型、逆は i ε
+theorem isIso_whiskerRight_unit_reflector :
+    IsIso (Functor.whiskerRight (reflectorAdjunction i).unit (reflector i)) := by
+  use (reflector i).whiskerLeft (reflectorAdjunction i).counit
+  constructor
+  · ext; simp
+  · ext c
+    apply Mono.right_cancellation (f := (reflectorAdjunction i).counit.app ((reflector i).obj c))
+    simp
+
 
 #check @Functor.essImage.unit_isIso
 #check @Adjunction.mem_essImage_of_unit_isIso
 
 -- (ii) c が D のある対象と同型 ⇔ η_c が同型
 theorem exists_iso_obj_iff_isIso_unit_app (c : C) :
-    (∃ d, Nonempty (i.obj d ≅ c)) ↔ IsIso ((reflectorAdjunction i).unit.app c) := sorry
+    i.essImage c ↔ IsIso ((reflectorAdjunction i).unit.app c) where
+  mp H := by
+    let σ := H.choose_spec.some
+    set d := H.choose
+    let inv : (reflector i ⋙ i).obj c ⟶ (𝟭 C).obj c :=
+      i.map ((reflector i).map σ.inv ≫ (reflectorAdjunction i).counit.app d) ≫ σ.hom
+    use inv
+    dsimp only [comp_obj, id_obj, inv]; clear inv; constructor
+    · erw [i.map_comp, <- Category.assoc, (reflectorAdjunction i).unit_naturality_assoc]
+      rw [Adjunction.right_triangle_components]; simp
+    · simp only [map_comp, Category.assoc]
+      rw [<- (reflectorAdjunction i).unit_naturality]
+      have E : i.map ((reflectorAdjunction i).counit.app d) ≫ (reflectorAdjunction i).unit.app (i.obj d) = 𝟙 _ := by
+        apply Mono.right_cancellation (f := i.map ((reflectorAdjunction i).counit.app d))
+        simp
+      rw [<- Category.assoc (i.map ((reflectorAdjunction i).counit.app d)), E]
+      simp
+  mpr H := by
+    use (reflector i).obj c; constructor
+    exact (asIso ((reflectorAdjunction i).unit.app c)).symm
 
 -- (iii) c が D のある対象と同型 ⇔ L が同型に送るすべての f について、f を前に合成する写像が全単射
 theorem exists_iso_obj_iff_bijective_precomp (c : C) :
-    (∃ d, Nonempty (i.obj d ≅ c)) ↔
+    i.essImage c ↔
       ∀ {a b : C} (f : a ⟶ b), IsIso ((reflector i).map f) →
-        Function.Bijective (fun g : b ⟶ c => f ≫ g) := sorry
-
+        Function.Bijective (fun g : b ⟶ c => f ≫ g) where
+  mp H := by
+    let σ := H.choose_spec.some
+    set d := H.choose
+    intro a b f Hf
+    constructor
+    · intro g h E; simp only at E
+      apply Mono.right_cancellation (f := σ.inv)
+      apply ((reflectorAdjunction i).homEquiv b d).symm.injective
+      rw [Adjunction.homEquiv_symm_apply, Adjunction.homEquiv_symm_apply]
+      apply Epi.left_cancellation (f := ((reflector i).map f))
+      rw [<- map_comp_assoc, <- Category.assoc, E]; simp
+    · intro g; simp only
+      let h : b ⟶ c := by {
+        apply (reflectorAdjunction i).unit.app b ≫ i.map _ ≫ σ.hom
+        apply inv ((reflector i).map f) ≫ _
+        apply (reflector i).map _ ≫ (reflectorAdjunction i).counit.app d
+        apply g ≫ σ.inv
+      }
+      use h; simp only [id_obj, comp_obj, map_comp, Category.assoc, Functor.map_inv, h]
+      rw [<- Adjunction.unit_naturality_assoc, IsIso.hom_inv_id_assoc]
+      rw [Adjunction.unit_naturality_assoc, Adjunction.unit_naturality_assoc]
+      rw [Adjunction.right_triangle_components_assoc]
+      simp
+  mpr H := by
+    use (reflector i).obj c; constructor
+    let f :=  (reflectorAdjunction i).unit.app c
+    have Hf : IsIso ((reflector i).map f) :=
+      NatIso.isIso_app_of_isIso ((whiskerRight (reflectorAdjunction i).unit (reflector i))) c
+    have H := H f Hf
+    rcases H with ⟨H1, H2⟩
+    specialize H2 (𝟙 c)
+    have Hg := H2.choose_spec
+    set g := H2.choose
+    refine ⟨g, f, ?_, Hg⟩
+    simp only [f] at ⊢ Hg
+    apply ((reflectorAdjunction i).homEquiv (i.obj ((reflector i).obj c)) ((reflector i).obj c)).symm.injective
+    rw [Adjunction.homEquiv_symm_apply, Adjunction.homEquiv_symm_apply]
+    rw [map_comp, Category.assoc, Adjunction.left_triangle_components]
+    rw [(reflector i).map_id, Category.id_comp, Category.comp_id]
+    apply Epi.left_cancellation (f := ((whiskerRight (reflectorAdjunction i).unit (reflector i)).app c))
+    dsimp only [comp_obj, id_obj, whiskerRight_app]
+    rw [Adjunction.left_triangle_components]
+    erw [<- map_comp, Hg]
+    simp
 end
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
